@@ -23,6 +23,10 @@
   --tint-yellow:#FFF1CC;
   --tint-mint:  #DDF4EA;
 
+  /* errors: a true red, kept apart from the brand pink so a problem never looks like decoration */
+  --danger:      #C4202E;
+  --danger-tint: #FFF0F1;
+
   --display: 'Fraunces', Georgia, serif;
   --display-weight: 650;
   --text: 'Figtree', system-ui, sans-serif;

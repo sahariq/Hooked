@@ -53,11 +53,32 @@
 .checkout-form input:focus, .checkout-form textarea:focus, .ship-to-label select:focus{ outline:3px solid var(--cornflower); outline-offset:1px; }
 
 .checkout-form{ display:flex; flex-direction:column; gap:14px; margin-top:22px; padding-top:22px; border-top:2px dashed var(--rule); }
-.checkout-form .field{ display:flex; flex-direction:column; gap:6px; font-size:14.5px; font-weight:800; }
+.checkout-form .field{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+.checkout-form .field label{ font-size:14.5px; font-weight:800; }
 .checkout-form .field em{ font-style:normal; font-weight:500; color:var(--plum-2); }
-.checkout-row{ display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:10px; }
+.checkout-form ::placeholder{ color:var(--plum-3); }
+
+/* a field that needs fixing: red outline, a tint, and the message underneath (never colour alone) */
+.checkout-form .field.has-error input, .checkout-form .field.has-error textarea{
+  border-color:var(--danger); background:var(--danger-tint); box-shadow:0 3px 0 var(--danger);
+}
+.checkout-form .field.has-error label{ color:var(--danger); }
+.field-error{
+  display:flex; align-items:flex-start; gap:6px; color:var(--danger); font-size:13.5px; font-weight:700; line-height:1.35;
+  animation:field-error-in .2s ease;
+}
+.field-error::before{
+  content:'!'; flex-shrink:0; width:16px; height:16px; border-radius:50%; background:var(--danger); color:#fff;
+  font-size:11px; font-weight:800; display:grid; place-items:center; margin-top:1px;
+}
+@keyframes field-error-in{ from{ opacity:0; transform:translateY(-3px); } to{ opacity:1; transform:none; } }
+
+.checkout-row{ display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:10px; align-items:start; }
 .checkout-form .btn-lg{ width:100%; margin-top:6px; }
-.checkout-error{ color:var(--bubblegum-d); font-size:14.5px; font-weight:700; }
+.checkout-error{
+  color:var(--danger); font-size:14.5px; font-weight:700; padding:10px 14px; border-radius:12px;
+  background:var(--danger-tint); border:2px solid var(--danger);
+}
 .guest-note{ font-size:14px; color:var(--plum-2); }
 .guest-note a{ color:var(--bubblegum-d); font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 

@@ -8,6 +8,52 @@ import { api } from '../api/client';
 import { methodsForCountry } from '../lib/payments';
 import './Cart.css';
 
+// ---------- checkout validation ----------
+// Messages say what to do, in plain words. They show under the field, which also turns red.
+const EMAIL_RE = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]+$/;
+const RULES = {
+  name: (v) => (!v.trim() ? 'Enter your full name' : v.trim().length > 100 ? 'Keep your name under 100 characters' : null),
+  email: (v) => (!v.trim() ? 'Enter your email, so we can send your order details'
+    : !EMAIL_RE.test(v.trim()) ? 'Enter an email like name@example.com' : null),
+  phone: (v) => {
+    const digits = v.replace(/\D/g, '');
+    if (!v.trim()) return 'Enter a phone number, so the courier can reach you';
+    if (digits.length < 10 || digits.length > 13) return 'Enter a phone number like 0300 1234567';
+    return null;
+  },
+  line1: (v) => (!v.trim() ? 'Enter your street address' : null),
+  city: (v) => (!v.trim() ? 'Enter your city' : null),
+};
+const FIELD_ORDER = ['name', 'email', 'phone', 'line1', 'city'];
+
+// Server messages that belong to a specific field
+function fieldForServerError(message = '') {
+  if (/email/i.test(message)) return 'email';
+  if (/customerName|name is required/i.test(message)) return 'name';
+  if (/street address|city/i.test(message)) return 'line1';
+  return null;
+}
+
+function Field({ name, label, optional = false, as: Tag = 'input', error, onValidate, className = '', ...props }) {
+  const id = `co-${name}`;
+  const errorId = `${id}-error`;
+  return (
+    <div className={`field${error ? ' has-error' : ''} ${className}`}>
+      <label htmlFor={id}>{label}{optional && <em> (optional)</em>}</label>
+      <Tag
+        id={id}
+        name={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        onBlur={(e) => onValidate?.(name, e.target.value, 'blur')}
+        onChange={(e) => onValidate?.(name, e.target.value, 'change')}
+        {...props}
+      />
+      {error && <span className="field-error" id={errorId}>{error}</span>}
+    </div>
+  );
+}
+
 export default function Cart() {
   const { cartId, items, loading, removeItem, updateQty, subtotal, clearLocalCart } = useCart();
   const { country, formatPrice } = useCurrency();
@@ -17,6 +63,8 @@ export default function Cart() {
   const [checkingOut, setCheckingOut] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [touched, setTouched] = useState({});
   const [paymentMethod, setPaymentMethod] = useState(null);
   const [manualMethods, setManualMethods] = useState([]);
 
@@ -30,11 +78,42 @@ export default function Cart() {
   const shippingPkr = country?.shippingFlat ?? 0;
   const totalPkr = subtotal + shippingPkr;
 
+  // Check a field when the shopper leaves it, and re-check while they fix it so the red clears straight away
+  function validateField(name, value, why) {
+    const rule = RULES[name];
+    if (!rule) return;
+    if (why === 'change' && !touched[name] && !fieldErrors[name]) return;
+    if (why === 'blur') setTouched((t) => ({ ...t, [name]: true }));
+    const message = rule(value);
+    setFieldErrors((prev) => {
+      if ((prev[name] || null) === message) return prev;
+      const next = { ...prev };
+      if (message) next[name] = message; else delete next[name];
+      return next;
+    });
+  }
+
   async function handleCheckout(e) {
     e.preventDefault();
-    setSubmitting(true);
     setError(null);
-    const form = new FormData(e.target);
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
+
+    const found = {};
+    for (const name of FIELD_ORDER) {
+      const message = RULES[name](String(form.get(name) || ''));
+      if (message) found[name] = message;
+    }
+    setFieldErrors(found);
+    setTouched(Object.fromEntries(FIELD_ORDER.map((n) => [n, true])));
+    const problems = FIELD_ORDER.filter((n) => found[n]);
+    if (problems.length) {
+      setError(problems.length === 1 ? 'One field needs fixing before you can place your order.' : `${problems.length} fields need fixing before you can place your order.`);
+      formEl.elements.namedItem(problems[0])?.focus();
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const order = await api.createOrder({
         cartId,
@@ -57,7 +136,14 @@ export default function Cart() {
       // the view token lets a guest see their order and report their payment
       navigate(`/order/${order.id}?token=${encodeURIComponent(order.viewToken)}`);
     } catch (err) {
-      setError(err.message || 'Something went wrong placing your order.');
+      const field = fieldForServerError(err.message);
+      if (field) {
+        setFieldErrors((prev) => ({ ...prev, [field]: RULES[field](String(form.get(field) || '')) || err.message }));
+        formEl.elements.namedItem(field)?.focus();
+        setError('One field needs fixing before you can place your order.');
+      } else {
+        setError(err.message || "Your order didn't go through. Check your connection and try again.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -124,15 +210,15 @@ export default function Cart() {
             {!checkingOut ? (
               <button className="btn btn-solid btn-lg" onClick={() => setCheckingOut(true)}>Check out</button>
             ) : (
-              <form className="checkout-form" onSubmit={handleCheckout}>
-                <label className="field">Full name<input name="name" required autoComplete="name" /></label>
-                <label className="field">Email<input name="email" type="email" required autoComplete="email" /></label>
-                <label className="field">Phone, for the courier<input name="phone" type="tel" required maxLength={30} autoComplete="tel" /></label>
-                <label className="field">Street address<input name="line1" required autoComplete="street-address" /></label>
+              <form className="checkout-form" onSubmit={handleCheckout} noValidate>
+                <Field name="name" label="Full name" autoComplete="name" maxLength={100} error={fieldErrors.name} onValidate={validateField} />
+                <Field name="email" label="Email" type="email" autoComplete="email" maxLength={254} error={fieldErrors.email} onValidate={validateField} />
+                <Field name="phone" label="Phone, for the courier" type="tel" autoComplete="tel" maxLength={30} placeholder="0300 1234567" error={fieldErrors.phone} onValidate={validateField} />
+                <Field name="line1" label="Street address" autoComplete="street-address" maxLength={200} error={fieldErrors.line1} onValidate={validateField} />
                 <div className="checkout-row">
-                  <label className="field">City<input name="city" required autoComplete="address-level2" /></label>
-                  <label className="field">Province<input name="state" autoComplete="address-level1" /></label>
-                  <label className="field">Postcode<input name="zip" autoComplete="postal-code" /></label>
+                  <Field name="city" label="City" autoComplete="address-level2" maxLength={100} error={fieldErrors.city} onValidate={validateField} />
+                  <Field name="state" label="Province" optional autoComplete="address-level1" maxLength={100} />
+                  <Field name="zip" label="Postcode" optional autoComplete="postal-code" maxLength={20} />
                 </div>
 
                 <div className="payment-options" role="radiogroup" aria-label="Payment method">
@@ -150,13 +236,13 @@ export default function Cart() {
                   ))}
                 </div>
 
-                <label className="field">Order notes <em>(optional)</em><textarea name="notes" rows="2" placeholder="Need it by a certain date? Tell us here" /></label>
+                <Field as="textarea" name="notes" label="Order notes" optional rows={2} maxLength={1000} placeholder="Need it by a certain date? Tell us here" />
                 <p className="guest-note">
                   Everything is made by hand, so orders take about 2 weeks to make. Faster delivery is possible for an extra
                   charge - <Link to="/shipping">see shipping & delivery</Link>.
                 </p>
                 {!isAuthed && <p className="guest-note">Checking out as guest - <Link to="/login">sign in</Link> to save this order to your account.</p>}
-                {error && <p className="checkout-error">{error}</p>}
+                {error && <p className="checkout-error" role="alert">{error}</p>}
                 <button type="submit" className="btn btn-solid btn-lg" disabled={submitting || !method}>
                   {submitting ? 'Placing order…' : `Place order, ${formatPrice(totalPkr)}`}
                 </button>
