@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import ProductArt from '../../components/ProductArt';
 import { api } from '../../api/client';
+import { formatRs } from '../../lib/payments';
 
 const ICONS = ['strawberry', 'coaster', 'fox', 'bunny', 'flower', 'target', 'mushroom', 'star'];
 const emptyForm = { slug: '', name: '', category: '', price: '', bg: '#F6D9E4', icon: 'star', badge: '', description: '', colors: '', details: '' };
@@ -86,7 +87,7 @@ export default function AdminProducts() {
               {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
           </label>
-          <label>Price ($)
+          <label>Price (Rs)
             <input type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
           </label>
           <label>Icon
@@ -144,8 +145,8 @@ export default function AdminProducts() {
                   {p.name}
                 </td>
                 <td style={{ textTransform: 'capitalize' }}>{p.category}</td>
-                <td>${p.price.toFixed(2)}</td>
-                <td>{p.rating}★ ({p.reviews})</td>
+                <td>{formatRs(p.price)}</td>
+                <td>{p.reviews > 0 ? `${p.rating}★ (${p.reviews})` : <span className="admin-subtle">no reviews</span>}</td>
                 <td>
                   <div className="row-actions">
                     <button onClick={() => openEdit(p)}>Edit</button>

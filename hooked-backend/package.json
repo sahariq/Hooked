@@ -9,7 +9,8 @@
     "start": "node src/index.js",
     "migrate": "node src/db/migrate.js",
     "seed": "node src/db/seed.js",
-    "seed:currency": "node src/db/seedCurrency.js"
+    "seed:currency": "node src/db/seedCurrency.js",
+    "import:reviews": "node src/db/importReviews.js"
   },
   "license": "ISC",
   "dependencies": {

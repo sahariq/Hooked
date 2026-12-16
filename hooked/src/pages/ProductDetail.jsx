@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import ProductArt from '../components/ProductArt';
 import ProductCard from '../components/ProductCard';
+import { Stars, ReviewList } from '../components/Reviews';
 import { api } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
@@ -13,6 +14,7 @@ export default function ProductDetail() {
   const { formatPrice, convert, currency } = useCurrency();
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [notFound, setNotFound] = useState(false);
   const [color, setColor] = useState(null);
   const [qty, setQty] = useState(1);
@@ -28,6 +30,7 @@ export default function ProductDetail() {
       })
       .catch(() => setNotFound(true));
     api.getRelated(id).then(setRelated).catch(() => setRelated([]));
+    api.getReviews({ product: id }).then(setReviews).catch(() => setReviews([]));
   }, [id]);
 
   if (notFound) return <Navigate to="/shop" replace />;
@@ -56,10 +59,12 @@ export default function ProductDetail() {
 
           <div className="product-info-panel">
             <h1>{product.name}</h1>
-            <div className="rating-row">
-              <span className="stars">{'★'.repeat(Math.round(product.rating))}{'☆'.repeat(5 - Math.round(product.rating))}</span>
-              <span className="reviews-count">{product.reviews} reviews</span>
-            </div>
+            {product.reviews > 0 && (
+              <a className="rating-row" href="#reviews">
+                <Stars value={product.rating} />
+                <span className="reviews-count">{product.reviews} review{product.reviews === 1 ? '' : 's'}</span>
+              </a>
+            )}
             <div className="price-lg">{formatPrice(product.price)}</div>
             <p className="product-desc">{product.description}</p>
 
@@ -116,6 +121,21 @@ export default function ProductDetail() {
             )}
           </div>
         </div>
+
+        {reviews.length > 0 && (
+          <div className="reviews-block" id="reviews">
+            <div className="section-head" style={{ textAlign: 'left', marginBottom: 20 }}>
+              <span className="mono">♡ what people say ♡</span>
+              <h2 style={{ fontSize: 30 }}>reviews</h2>
+            </div>
+            <div className="reviews-summary">
+              <strong>{product.rating.toFixed(1)}</strong>
+              <Stars value={product.rating} />
+              <span>from {product.reviews} review{product.reviews === 1 ? '' : 's'}</span>
+            </div>
+            <ReviewList reviews={reviews} />
+          </div>
+        )}
 
         {related.length > 0 && (
           <div className="related-block">

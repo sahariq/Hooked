@@ -26,6 +26,7 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminCustomOrders from './pages/admin/AdminCustomOrders';
 import AdminProducts from './pages/admin/AdminProducts';
+import AdminReviews from './pages/admin/AdminReviews';
 
 function StorefrontLayout({ children }) {
   return (
@@ -66,6 +67,7 @@ export default function App() {
                 <Route path="orders" element={<AdminOrders />} />
                 <Route path="custom-orders" element={<AdminCustomOrders />} />
                 <Route path="products" element={<AdminProducts />} />
+                <Route path="reviews" element={<AdminReviews />} />
               </Route>
 
               <Route path="*" element={<StorefrontLayout><NotFound /></StorefrontLayout>} />

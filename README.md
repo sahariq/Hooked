@@ -23,6 +23,7 @@ npm install
 npm run migrate        # creates all tables
 npm run seed            # loads categories + 12 starter products (priced in PKR) + admin user
 npm run seed:currency  # loads currency rates + countries (Pakistan + 8 international)
+npm run import:reviews -- reviews.json   # optional: bulk-load customer reviews
 npm run dev              # starts the API on http://localhost:4000
 ```
 
@@ -62,6 +63,15 @@ npm run dev   # http://localhost:3000
   - One transaction ID can't be used for two orders.
 - Order confirmation page (`/order/:id?token=…`) shows the itemized receipt. The token comes from checkout and the order emails; signed-in customers don't need it.
 - Order emails via **Resend** - without `RESEND_API_KEY` set, emails are logged to the console instead of sent, so this also works out of the box in development
+
+### Reviews
+- Real customer reviews only. A product's stars and review count are calculated from its published reviews; products with no reviews show no stars.
+- A review can belong to a product (shown on that product's page) or to the whole shop (shown in the "kind words" section on the home page, which stays hidden until there's at least one).
+- Add, edit, hide or delete reviews in **Admin → Reviews**. There is no public "write a review" form, so nobody else can post one.
+- To load several at once, put them in a JSON file and run `npm run import:reviews -- reviews.json` from `hooked-backend/` (format at the top of `src/db/importReviews.js`). Re-running the same file skips reviews already there.
+
+### Social links
+- Set in `hooked/src/lib/social.js`. An icon only shows in the footer once its link is filled in.
 
 ### Admin dashboard (`/admin`)
 - Dashboard stats, order management (status updates), custom order request tracking, product CRUD

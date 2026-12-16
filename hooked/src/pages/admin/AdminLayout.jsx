@@ -25,6 +25,7 @@ export default function AdminLayout() {
           <NavLink to="/admin/orders">Orders</NavLink>
           <NavLink to="/admin/custom-orders">Custom Requests</NavLink>
           <NavLink to="/admin/products">Products</NavLink>
+          <NavLink to="/admin/reviews">Reviews</NavLink>
         </nav>
         <div className="admin-sidebar-footer">
           <span className="admin-email">{email}</span>

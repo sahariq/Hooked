@@ -61,6 +61,9 @@ export const api = {
   // payments
   getPaymentMethods: () => request('/payment-methods'),
 
+  // reviews: { product: idOrSlug } or { shop: true }
+  getReviews: (params) => request(`/reviews?${new URLSearchParams(params).toString()}`),
+
   // orders - `token` is the order's viewToken (from checkout / the order emails); a signed-in owner doesn't need it
   createOrder: (body) => request('/orders', { method: 'POST', body: JSON.stringify(body) }, 'customer'),
   getOrder: (id, token) => request(`/orders/${id}${token ? `?token=${encodeURIComponent(token)}` : ''}`, {}, 'customer'),
@@ -92,6 +95,10 @@ export const api = {
   adminUpdateOrderStatus: (id, status) => request(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }, 'admin'),
   adminConfirmPayment: (id) => request(`/orders/${id}/confirm-payment`, { method: 'POST' }, 'admin'),
   adminRejectPayment: (id) => request(`/orders/${id}/reject-payment`, { method: 'POST' }, 'admin'),
+  adminReviews: () => request('/reviews/all', {}, 'admin'),
+  adminCreateReview: (body) => request('/reviews', { method: 'POST', body: JSON.stringify(body) }, 'admin'),
+  adminUpdateReview: (id, body) => request(`/reviews/${id}`, { method: 'PUT', body: JSON.stringify(body) }, 'admin'),
+  adminDeleteReview: (id) => request(`/reviews/${id}`, { method: 'DELETE' }, 'admin'),
   adminCustomOrders: (status) => request(`/custom-orders${status ? `?status=${status}` : ''}`, {}, 'admin'),
   adminUpdateCustomOrderStatus: (id, status) => request(`/custom-orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }, 'admin'),
   adminCreateProduct: (body) => request('/products', { method: 'POST', body: JSON.stringify(body) }, 'admin'),

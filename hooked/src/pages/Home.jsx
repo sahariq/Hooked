@@ -7,6 +7,7 @@ import ProductCard from '../components/ProductCard';
 import PolaroidStack from '../components/PolaroidStack';
 import Categorytiles from '../components/Categorytiles';
 import MakerSection from '../components/MakerSection';
+import KindWords from '../components/KindWords';
 import useSeo from '../hooks/useSeo';
 import { api } from '../api/client';
 import './Home.css';
@@ -292,6 +293,9 @@ export default function Home() {
           </motion.div>
         </div>
       </motion.section>
+
+      {/* ===== TESTIMONIALS (shop-wide reviews, hidden until there are some) ===== */}
+      <KindWords />
 
       {/* ===== ABOUT PREVIEW ===== */}
       <MakerSection />

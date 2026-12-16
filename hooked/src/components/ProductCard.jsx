@@ -100,10 +100,12 @@ export default function ProductCard({ product }) {
 
         <div className="meta">
           <span className="price">{formatPrice(product.price)}</span>
-          <span className="stars" title={`${rating} out of 5`}>
-            {'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
-            {product.reviews > 0 && <small>({product.reviews})</small>}
-          </span>
+          {product.reviews > 0 && (
+            <span className="stars" title={`${product.rating} out of 5 from ${product.reviews} review${product.reviews === 1 ? '' : 's'}`}>
+              {'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
+              <small>({product.reviews})</small>
+            </span>
+          )}
         </div>
       </div>
     </Link>

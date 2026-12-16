@@ -18,6 +18,7 @@ import customOrdersRouter from './routes/customOrders.js';
 import adminRouter from './routes/admin.js';
 import customersRouter from './routes/customers.js';
 import currencyRouter from './routes/currency.js';
+import reviewsRouter from './routes/reviews.js';
 import { manualMethods } from './services/paymentConfig.js';
 import { startOrderExpiry } from './services/orderLifecycle.js';
 
@@ -99,6 +100,7 @@ app.use('/api/custom-orders', customOrdersRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/customers', customersRouter);
 app.use('/api/currency', currencyRouter);
+app.use('/api/reviews', reviewsRouter);
 
 // Which manual payment methods are on, and the account details customers pay into.
 // Cash on Delivery availability is per country (GET /api/currency/countries -> codAvailable).

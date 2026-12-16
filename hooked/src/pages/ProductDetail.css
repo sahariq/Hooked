@@ -12,7 +12,8 @@
 .product-thumb-lg .badge.new{ background:var(--sage-dark); }
 
 .product-info-panel h1{ font-size:34px; margin-bottom:10px; color:var(--ink); }
-.rating-row{ display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+.rating-row{ display:flex; align-items:center; gap:10px; margin-bottom:16px; text-decoration:none; width:fit-content; }
+.rating-row:hover .reviews-count{ text-decoration:underline; }
 .rating-row .stars{ color:var(--mustard); letter-spacing:2px; }
 .reviews-count{ font-size:13px; color:#7a7161; }
 .price-lg{ font-family:'DM Mono',monospace; font-size:26px; color:var(--cherry-dark); margin-bottom:22px; }

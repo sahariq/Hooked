@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import LogoLight from '../assets/logo-light.png'; // <-- Add this import
+import LogoLight from '../assets/logo-light.png';
+import { SOCIAL } from '../lib/social';
 import './Footer.css';
 
 export default function Footer() {
@@ -14,9 +15,16 @@ export default function Footer() {
             </div>
             <p className="blurb">Handmade crochet keychains, coasters, amigurumi & toys - plus custom orders made just for you.</p>
             <div className="foot-social">
-              <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></a>
-              <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 4v9.5a3.5 3.5 0 1 1-3-3.46"/><path d="M14 4c.5 2.2 2.2 3.8 4 4"/></svg></a>
-              <a href="#" aria-label="Pinterest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 19c1-3.5 1.5-6 1.5-6"/><path d="M12 12a2.5 2.5 0 1 0 2.5-4c-2 0-3 1.3-3 3 0 1 .5 2 .5 2"/></svg></a>
+              {/* icons only appear once their link is filled in src/lib/social.js */}
+              {SOCIAL.instagram.url && (
+                <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer" aria-label={`Instagram @${SOCIAL.instagram.handle}`}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1"/></svg></a>
+              )}
+              {SOCIAL.tiktok.url && (
+                <a href={SOCIAL.tiktok.url} target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 4v9.5a3.5 3.5 0 1 1-3-3.46"/><path d="M14 4c.5 2.2 2.2 3.8 4 4"/></svg></a>
+              )}
+              {SOCIAL.pinterest.url && (
+                <a href={SOCIAL.pinterest.url} target="_blank" rel="noopener noreferrer" aria-label="Pinterest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9"/><path d="M9.5 19c1-3.5 1.5-6 1.5-6"/><path d="M12 12a2.5 2.5 0 1 0 2.5-4c-2 0-3 1.3-3 3 0 1 .5 2 .5 2"/></svg></a>
+              )}
             </div>
           </div>
           <div className="foot-col">
@@ -31,7 +39,7 @@ export default function Footer() {
             <a href="#">FAQs</a>
             <a href="#">Shipping & Returns</a>
             <a href="#">Care Guide</a>
-            <a href="#">Contact</a>
+            <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">Contact (Instagram DM)</a>
           </div>
           <div className="foot-col">
             <h4>Hooked</h4>
