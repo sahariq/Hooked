@@ -1,4 +1,4 @@
-# Hooked - Full Stack Crochet Store (Islamabad, Pakistan, ships worldwide)
+# Hooked - Full Stack Crochet Store (Islamabad, Pakistan, delivers across Pakistan)
 
 Two projects: 
 
@@ -22,7 +22,7 @@ cp .env.example .env
 npm install
 npm run migrate        # creates all tables
 npm run seed            # loads categories + 12 starter products (priced in PKR) + admin user
-npm run seed:currency  # loads currency rates + countries (Pakistan + 8 international)
+npm run seed:currency  # sets up Pakistan (delivery Rs 250, cash on delivery) and PKR
 npm run import:reviews -- reviews.json   # optional: bulk-load customer reviews
 npm run dev              # starts the API on http://localhost:4000
 ```
@@ -41,10 +41,7 @@ npm run dev   # http://localhost:3000
 ## What's new in this build
 
 ### Localization
-- First-visit popup asks "where are you shopping from?" → sets country + currency, persisted in `localStorage`
-- Prices are stored in **PKR** (the store's real base currency) and converted for display using a **fixed rate table** you control (`currency_rates` table) - no live exchange-rate API dependency
-- Shipping cost is looked up per-country (`countries` table) - Pakistan gets a cheap domestic rate, other countries get flat international rates you can tune later
-- Currency pill in the navbar lets shoppers reopen the popup and change their country anytime
+- Delivery is **Pakistan only**: prices are always in rupees (PKR) and there is one flat delivery charge, set on Pakistan in the `countries` table (`shipping_flat_cents`). There is no country or currency picker.
 
 ### Customer accounts
 - Email/password signup + login (JWT, separate token namespace from admin so the two can never cross-authenticate)
@@ -82,6 +79,9 @@ npm run dev   # http://localhost:3000
 - Making time ("about 2 weeks") is set at the top of `hooked/src/pages/Shipping.jsx`. Shipping prices are read from the `countries` table, so the page always matches checkout.
 - Faster delivery costs extra and is arranged by hand: customers put their date in the order notes or message on Instagram, and you confirm the price.
 
+### Scroll animations
+- `hooked/src/components/ScrollReveal.jsx` animates content on every storefront page as it scrolls into view (cards and list items arrive one by one; section headings get a running-stitch underline). Pages don't need to opt in. Add `data-no-reveal` to an element to skip it. Turned off for visitors who ask their device for reduced motion.
+
 ### Social links
 - Set in `hooked/src/lib/social.js`. An icon only shows in the footer once its link is filled in.
 
@@ -103,7 +103,7 @@ npm run dev   # http://localhost:3000
 | `FRONTEND_URL` | Where links in emails point (defaults to the first `CORS_ORIGIN`) |
 | `NODE_ENV` | Set to `production` when deployed |
 | `EASYPAISA_ACCOUNT_TITLE` / `EASYPAISA_NUMBER` | Turns on Easypaisa payments (Pakistan; change with `EASYPAISA_COUNTRIES`) |
-| `BANK_ACCOUNT_TITLE` / `BANK_NAME` / `BANK_IBAN` / `BANK_ACCOUNT_NUMBER` / `BANK_SWIFT` / `BANK_NOTES` | Turns on bank transfer. Add `BANK_SWIFT` if you accept international transfers; limit countries with `BANK_TRANSFER_COUNTRIES` |
+| `BANK_ACCOUNT_TITLE` / `BANK_NAME` / `BANK_IBAN` / `BANK_ACCOUNT_NUMBER` / `BANK_NOTES` | Turns on bank transfer |
 | `PAYMENT_WINDOW_HOURS` | Hours to pay before an unpaid order is released (default 48) |
 | `RESEND_API_KEY` / `RESEND_FROM_EMAIL` | Leave blank to log emails to console during development |
 | `ADMIN_NOTIFY_EMAIL` | Where "customer says they paid" alerts go (defaults to `ADMIN_EMAIL`) |
@@ -112,7 +112,7 @@ npm run dev   # http://localhost:3000
 
 ```
 Storefront (React, Vercel)
-  Currency popup → /api/currency/countries, /api/currency/rates
+  Delivery price          → /api/currency/countries (Pakistan only)
   /shop, /product/:id     → /api/products, /api/categories
   /cart, checkout          → /api/cart, /api/payment-methods, /api/orders (COD, Easypaisa, bank transfer)
   /order/:id                → /api/orders/:id, /api/orders/:id/payment-claim
@@ -133,7 +133,7 @@ PostgreSQL (Railway) - products, categories, customers, addresses, carts, orders
 ## Deploying
 
 - **Frontend → Vercel**: point it at `hooked/`, set `VITE_API_URL` to your deployed backend's `/api` URL.
-- **Backend → Railway**: deploy `hooked-backend/`, attach a Railway Postgres addon, set `DATABASE_URL` to Railway's connection string, run `npm run migrate && npm run seed && npm run seed:currency` once via Railway's shell, set `CORS_ORIGIN` to your Vercel domain, `NODE_ENV=production`, `PGSSL=true`, and your Easypaisa / bank details. Re-run `npm run migrate` after pulling changes that add a migration.
+npm run seed:currency  # sets up Pakistan (delivery Rs 250, cash on delivery) and PKR
 
 ## Honest gaps / next steps
 
@@ -141,5 +141,4 @@ PostgreSQL (Railway) - products, categories, customers, addresses, carts, orders
 - **Real emails**: works today via console logging, needs a Resend API key to actually send. Customers rely on these emails to get back to their order page, so set this up before launch.
 - **Guest carts aren't tied to an owner**: anyone holding a cart's id can change it. The ids are random UUIDs, so this only matters if one leaks.
 - **Admin dashboard is not yet a separate deployable app** - it currently lives at `/admin` inside the same storefront React app. If you want it on its own subdomain (e.g. `admin.hookedcrochet.com`) as originally planned, that's a follow-up: splitting it into its own Vite project is straightforward since the admin pages are already self-contained.
-- **Currency rates need manual updates** - there's no admin UI screen for editing `currency_rates` yet (the API endpoint exists: `PUT /api/currency/rates/:code`), just no button for it in the dashboard yet.
 - **No password reset flow** for customer accounts yet.

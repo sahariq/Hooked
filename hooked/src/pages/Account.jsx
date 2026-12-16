@@ -81,7 +81,7 @@ export default function Account() {
                     <p className="order-date">{new Date(o.createdAt).toLocaleDateString()} · {paymentLabel(o.paymentMethod)}</p>
                   </div>
                   <span className={`pill-status ${o.status}`}>{o.status.replace('_', ' ')}</span>
-                  <span className="order-total">{o.displayCurrency} {Number(o.displayTotal ?? o.total).toFixed(2)}</span>
+                  <span className="order-total">{formatPrice(o.total)}</span>
                   <Link to={`/order/${o.id}`} className="order-view">View order</Link>
                 </div>
               ))}

@@ -1,15 +1,13 @@
 .maker-grid{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.1fr); gap:88px; align-items:center; }
 
-/* rounds of yarn around the photo, outermost in plum, like the hero square */
+/* the photo in a simple frame, with a running stitch sewn just inside the edge */
 .maker-square{
-  aspect-ratio:1; width:calc(100% - 64px); margin:32px; border-radius:6px; overflow:hidden; background:var(--tint-pink);
-  box-shadow:
-    0 0 0 10px var(--bubblegum),
-    0 0 0 20px var(--butter),
-    0 0 0 30px var(--cornflower),
-    0 0 0 40px var(--spearmint),
-    0 0 0 50px var(--plum);
-  transform:rotate(-3deg);
+  position:relative; aspect-ratio:1; width:calc(100% - 24px); margin:12px; border-radius:30px; overflow:hidden;
+  background:var(--tint-pink); border:2.5px solid var(--plum); box-shadow:0 10px 0 var(--plum);
+  transform:rotate(-2deg);
+}
+.maker-square::after{
+  content:''; position:absolute; inset:14px; border-radius:20px; border:3px dashed rgba(255,255,255,.85); pointer-events:none;
 }
 .maker-square img{ width:100%; height:100%; object-fit:cover; }
 .maker-placeholder{ width:100%; height:100%; display:grid; place-items:center; }
@@ -17,19 +15,17 @@
 .maker-copy h1, .maker-copy h2{ font-size:clamp(40px, 4.8vw, 66px); margin-bottom:26px; max-width:13ch; }
 .maker-copy p{ font-size:17.5px; line-height:1.7; color:var(--plum-2); max-width:54ch; }
 .maker-copy p + p{ margin-top:14px; }
-.maker-sign{ font-family:var(--display); font-weight:600; font-style:italic; font-variation-settings:"SOFT" 100; font-size:34px; color:var(--bubblegum-d) !important; margin-top:20px !important; transform:rotate(-3deg); width:fit-content; }
+.maker-copy .maker-sign{ font-family:var(--display); font-weight:600; font-style:italic; font-variation-settings:"SOFT" 100; font-size:34px; color:var(--bubblegum-d) !important; margin-top:20px !important; transform:rotate(-3deg); width:fit-content; }
 .maker-cta{ display:flex; flex-wrap:wrap; gap:14px; margin-top:30px; }
 
 .maker.is-about{ padding-top:56px; }
 
 @media(max-width:960px){
   .maker-grid{ grid-template-columns:1fr; gap:48px; }
-  .maker-square{ width:min(calc(100% - 64px), 420px); margin:32px auto; }
+  .maker-square{ width:min(calc(100% - 24px), 420px); margin:12px auto; }
 }
 @media(max-width:560px){
-  .maker-square{
-    width:calc(100% - 40px); margin:20px;
-    box-shadow:0 0 0 6px var(--bubblegum), 0 0 0 12px var(--butter), 0 0 0 18px var(--cornflower), 0 0 0 24px var(--spearmint), 0 0 0 30px var(--plum);
-  }
+  .maker-square{ width:calc(100% - 16px); margin:8px; border-radius:24px; }
+  .maker-square::after{ inset:10px; border-radius:16px; }
   .maker-cta .btn{ flex:1 1 100%; }
 }

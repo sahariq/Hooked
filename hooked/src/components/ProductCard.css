@@ -1,33 +1,28 @@
-.band-card{ display:flex; flex-direction:column; position:relative; color:var(--plum); }
+/* One card: the piece on top, its name and price in a strip underneath, all inside one outline. */
+.band-card{
+  display:flex; flex-direction:column; position:relative; color:var(--plum); background:var(--card);
+  border:2.5px solid var(--plum); border-radius:26px; overflow:hidden; box-shadow:0 5px 0 var(--plum);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
 
-/* the skein: yarn-coloured, softly twisted */
 .band-skein{
-  position:relative; aspect-ratio:1 / 1.02; display:grid; place-items:center;
-  background-color:var(--tint); border:2.5px solid var(--plum); border-radius:28px 28px 20px 20px;
-  overflow:hidden; transition:transform .2s ease;
+  position:relative; aspect-ratio:1; display:grid; place-items:center; overflow:hidden;
+  background-color:var(--tint); border-bottom:2.5px solid var(--plum);
 }
-.band-art{ width:100%; height:100%; display:grid; place-items:center; transition:transform .35s cubic-bezier(.3,1.6,.5,1); padding-bottom:18px; }
+.band-art{ width:100%; height:100%; display:grid; place-items:center; transition:transform .35s cubic-bezier(.3,1.6,.5,1); }
 
-/* the paper band wrapped around it */
-.band-label{
-  position:relative; z-index:1; margin:-38px 12px 0; background:var(--card);
-  border:2.5px solid var(--plum); border-radius:8px; padding:13px 15px 12px;
-  box-shadow:0 4px 0 var(--plum); transition:transform .2s ease, box-shadow .2s ease;
-}
-/* the band's folded ends, tucked behind the yarn */
-.band-label::before, .band-label::after{
-  content:''; position:absolute; top:-2.5px; bottom:-2.5px; width:10px; background:#F3E4EA;
-  border:2.5px solid var(--plum); z-index:-1;
-}
-.band-label::before{ left:-11px; border-right:0; border-radius:6px 0 0 6px; }
-.band-label::after{ right:-11px; border-left:0; border-radius:0 6px 6px 0; }
-
-.band-label h3{ font-size:17px; font-weight:800; line-height:1.25; margin-bottom:6px; }
-.band-row{ display:flex; align-items:flex-end; justify-content:space-between; gap:10px; }
-.band-meta{ display:flex; flex-wrap:wrap; gap:4px 10px; font-size:13.5px; color:var(--plum-2); font-weight:500; }
+.band-label{ padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+.band-label h3{ font-size:17px; font-weight:800; line-height:1.3; }
+.band-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; }
+.band-meta{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; font-size:14px; color:var(--plum-2); font-weight:500; }
 .band-stars{ color:var(--plum); font-weight:700; white-space:nowrap; }
 .band-stars span[aria-hidden]{ color:var(--bubblegum); }
-.band-price{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:21px; line-height:1; white-space:nowrap; color:var(--plum); }
+/* the price sits on a little yarn-pink pill so it reads as the price at a glance */
+.band-price{
+  font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100;
+  font-size:18px; line-height:1; white-space:nowrap; padding:7px 12px; border-radius:999px;
+  background:var(--tint-pink); border:2px solid var(--plum);
+}
 
 /* stitch-marker shaped badge */
 .band-marker{
@@ -37,42 +32,41 @@
 .band-marker.is-new{ background:var(--spearmint); color:#fff; }
 
 .band-note{
-  position:absolute; left:14px; bottom:48px; z-index:2; background:var(--plum); color:#fff;
+  position:absolute; left:14px; bottom:14px; z-index:2; background:var(--plum); color:#fff;
   font-size:12.5px; font-weight:700; padding:4px 11px; border-radius:999px;
 }
 
 .band-fav{
   position:absolute; top:10px; right:10px; z-index:2; width:40px; height:40px; border-radius:50%;
-  display:grid; place-items:center; background:rgba(255,255,255,.85); border:2px solid var(--plum); cursor:pointer;
+  display:grid; place-items:center; background:rgba(255,255,255,.88); border:2px solid var(--plum); cursor:pointer;
 }
 .band-fav svg{ width:20px; height:20px; fill:none; stroke:var(--plum); stroke-width:2.2; stroke-linejoin:round; }
 .band-fav.is-saved svg{ fill:var(--bubblegum); stroke:var(--bubblegum-d); }
 .band-fav:hover{ background:#fff; }
 
-/* with a real photo, the photo fills the skein edge to edge */
-.band-skein.has-photo .band-art{ padding:0; }
-.band-skein .product-photo{ width:100%; height:100%; object-fit:cover; }
-.band-card:hover .band-skein.has-photo .band-art{ transform:scale(1.04); }
+/* with a real photo, the photo fills the top edge to edge */
+.band-skein.has-photo .product-photo{ width:100%; height:100%; object-fit:cover; }
 
-.band-card:hover .band-skein{ transform:translateY(-3px); }
-.band-card:hover .band-art{ transform:rotate(-6deg) scale(1.04); }
-.band-card:hover .band-label{ transform:translateY(-3px); box-shadow:0 7px 0 var(--plum); }
-.band-card:focus-visible{ outline:none; }
-.band-card:focus-visible .band-skein{ outline:3px solid var(--cornflower); outline-offset:4px; }
+.band-card:hover{ transform:translateY(-4px); box-shadow:0 9px 0 var(--plum); }
+.band-card:hover .band-art{ transform:rotate(-6deg) scale(1.05); }
+.band-card:hover .band-skein.has-photo .band-art{ transform:scale(1.05); }
+.band-card:hover .band-price{ background:var(--butter); }
+.band-card:focus-visible{ outline:3px solid var(--cornflower); outline-offset:4px; }
 
 .band-card.is-soldout .band-art{ opacity:.55; filter:grayscale(.4); }
 
 .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 
 /* grid used wherever cards are listed */
-.prod-grid{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:36px 26px; }
+.prod-grid{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:30px 24px; }
 @media(max-width:1080px){ .prod-grid{ grid-template-columns:repeat(3, minmax(0, 1fr)); } }
 @media(max-width:760px){
-  .prod-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:26px 14px; }
-  .band-label{ margin:-30px 8px 0; padding:10px 11px 10px; }
+  .prod-grid{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 12px; }
+  .band-card{ border-radius:20px; }
+  .band-label{ padding:11px 12px 13px; gap:6px; }
   .band-label h3{ font-size:15px; }
-  .band-price{ font-size:17px; }
-  .band-row{ flex-direction:column; align-items:flex-start; gap:6px; }
+  .band-row{ flex-direction:column; align-items:flex-start; gap:8px; }
+  .band-price{ font-size:16px; padding:6px 10px; }
   .band-fav{ width:34px; height:34px; }
   .band-marker{ font-size:11.5px; top:10px; left:10px; }
 }

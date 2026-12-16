@@ -145,6 +145,34 @@ ul{ list-style:none; }
   to{ opacity:1; transform:translate(-50%, 0); }
 }
 
+/* ---------- scroll animations (components/ScrollReveal.jsx) ----------
+   Only active once the script has run (.rv-on), so nothing is ever stuck invisible. */
+/* Only the starting position is set here. Once an element arrives (.is-in) these rules stop
+   matching, so its own transforms (hover lifts, the maker photo's tilt) take over untouched. */
+.rv-on .rv:not(.is-in){
+  opacity:0; transform:translateY(34px);
+  transition:none;
+}
+.rv-on .rv.rv-item:not(.is-in){ transform:translateY(46px) rotate(-2.5deg); }
+.rv-on .rv.rv-item:nth-child(even):not(.is-in){ transform:translateY(46px) rotate(2deg); }
+/* the arrival itself: a slower, eased glide; cleared afterwards by ScrollReveal so hovers stay snappy */
+.rv-on .rv.is-arriving{
+  transition:opacity .7s ease, transform .8s cubic-bezier(.2,.75,.25,1), box-shadow .2s ease;
+  transition-delay:var(--rv-delay, 0ms), var(--rv-delay, 0ms), 0ms;
+}
+
+/* a running stitch sewn under each section heading as it comes into view */
+.section-head h2{ position:relative; padding-bottom:16px; }
+.section-head h2::after{
+  content:''; position:absolute; left:2px; bottom:0; height:4px; width:132px; border-radius:4px;
+  background:repeating-linear-gradient(90deg, var(--bubblegum) 0 14px, transparent 14px 22px);
+}
+.rv-on .section-head.rv h2::after, .rv-on .rv .section-head h2::after{
+  clip-path:inset(0 100% 0 0); transition:clip-path 1s cubic-bezier(.6,.05,.3,1) calc(var(--rv-delay, 0ms) + 250ms);
+}
+.rv-on .section-head.rv.is-in h2::after, .rv-on .rv.is-in .section-head h2::after{ clip-path:inset(0 0 0 0); }
+.custom-band .section-head h2::after, .ab-contact .section-head h2::after{ background:repeating-linear-gradient(90deg, var(--butter) 0 14px, transparent 14px 22px); }
+
 main{ padding-bottom:48px; }
 main:focus{ outline:none; }
 .skip-link{

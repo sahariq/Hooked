@@ -1,38 +1,41 @@
 import { Link } from 'react-router-dom';
 import { useCurrency } from '../context/CurrencyContext';
-import { formatRs } from '../lib/payments';
 import { SOCIAL } from '../lib/social';
 import useSeo from '../hooks/useSeo';
 import './Shipping.css';
 
-/* ✏️ EDIT ME: delivery wording lives here. Shipping prices come from the countries table
-   (change them with PUT /api/currency/countries/:code), so they never go out of date on this page. */
+/* ✏️ EDIT ME: delivery wording lives here. The delivery price comes from the countries table
+   (Pakistan's shipping_flat_cents), so it always matches what checkout charges. */
 const MAKING_TIME = 'about 2 weeks';
 
 export default function Shipping() {
-  const { countries, formatPrice, currency } = useCurrency();
+  const { country, formatPrice } = useCurrency();
+  const deliveryPrice = country ? formatPrice(country.shippingFlat) : null;
+
   useSeo({
     title: 'Shipping & Delivery · Hooked',
-    description: `Every Hooked piece is crocheted by hand to order, which takes ${MAKING_TIME}. Shipping costs, delivery times and faster delivery options.`,
+    description: `Every Hooked piece is crocheted by hand to order, which takes ${MAKING_TIME}, then delivered anywhere in Pakistan.`,
     path: '/shipping',
   });
 
-  const showConverted = currency && currency.code !== 'PKR';
+  const insta = SOCIAL.instagram.url
+    ? <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">on Instagram @{SOCIAL.instagram.handle}</a>
+    : 'on Instagram';
 
   return (
     <section className="section shipping-page">
       <div className="wrap">
         <header className="shipping-head">
           <h1>Shipping & delivery</h1>
-          <p>Everything is crocheted by hand once you order it, so good things take a little time.</p>
+          <p>Everything is crocheted by hand once you order it, then delivered to your door anywhere in Pakistan.</p>
         </header>
 
         <div className="shipping-grid">
           <article className="shipping-card">
-            <h3>How long will it take?</h3>
+            <h2>How long will it take?</h2>
             <p>
-              Everything at Hooked is crocheted by hand, one piece at a time, and only once you order it. That takes{' '}
-              <strong>{MAKING_TIME}</strong>. As soon as your piece is ready, it's carefully packaged and handed to the courier.
+              Every piece is made one at a time, and only once you order it. That takes <strong>{MAKING_TIME}</strong>.
+              As soon as it's ready, it's carefully packaged and handed to the courier.
             </p>
             <p>
               Bigger or custom pieces can take a little longer. For <Link to="/custom">custom orders</Link>, you'll get a
@@ -41,57 +44,33 @@ export default function Shipping() {
           </article>
 
           <article className="shipping-card highlight">
-            <h3>Need it sooner?</h3>
-            <p>
-              Faster delivery is usually possible for an <strong>extra charge</strong>, since your piece jumps the queue.
-            </p>
+            <h2>Need it sooner?</h2>
+            <p>Faster delivery is usually possible for an <strong>extra charge</strong>, since your piece jumps the queue.</p>
             <ul>
               <li>Write the date you need it by in the <strong>order notes</strong> at checkout, or</li>
-              <li>
-                message us{' '}
-                {SOCIAL.instagram.url
-                  ? <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">on Instagram @{SOCIAL.instagram.handle}</a>
-                  : 'on Instagram'}{' '}
-                before you order.
-              </li>
+              <li>message us {insta} before you order.</li>
             </ul>
             <p>We'll confirm whether we can make it in time, and the extra cost, before starting.</p>
           </article>
 
           <article className="shipping-card">
-            <h3>Where do you ship?</h3>
-            <p>
-              Everything ships from Islamabad, Pakistan. Shipping is a flat price per order, added at checkout.
-              Courier time comes on top of the {MAKING_TIME} it takes to make your order.
-            </p>
-            {countries.length > 0 && (
-              <table className="shipping-table">
-                <thead>
-                  <tr><th>Shipping to</th><th>Shipping</th></tr>
-                </thead>
-                <tbody>
-                  {countries.map((c) => (
-                    <tr key={c.code}>
-                      <td>{c.name}{c.codAvailable && <span className="cod-tag">cash on delivery</span>}</td>
-                      <td>
-                        {formatRs(c.shippingFlat)}
-                        {showConverted && <span className="approx"> ≈ {formatPrice(c.shippingFlat)}</span>}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <h2>Where do you deliver?</h2>
+            <p>Anywhere in <strong>Pakistan</strong>, by courier from Islamabad. We don't ship internationally.</p>
+            {deliveryPrice && (
+              <p className="shipping-price">
+                <span>Delivery</span>
+                <strong>{deliveryPrice}</strong>
+                <span>Flat, per order, wherever you are in Pakistan.</span>
+              </p>
             )}
-            <p className="small">
-              Not on the list? Message us{SOCIAL.instagram.url ? <> on <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">Instagram</a></> : ''} and we'll see what we can do.
-            </p>
+            <p className="small">Courier time comes on top of the {MAKING_TIME} it takes to make your order.</p>
           </article>
 
           <article className="shipping-card">
-            <h3>Paying</h3>
+            <h2>Paying</h2>
             <p>
-              In Pakistan you can pay by cash on delivery, Easypaisa or bank transfer. From abroad, you can pay by bank
-              transfer. For Easypaisa and bank transfers, we start making your order once the payment is confirmed.
+              Pay by <strong>cash on delivery</strong>, <strong>Easypaisa</strong> or <strong>bank transfer</strong>.
+              For Easypaisa and bank transfers, we start making your order once the payment is confirmed.
             </p>
           </article>
         </div>

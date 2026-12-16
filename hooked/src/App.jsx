@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import { CurrencyProvider } from './context/CurrencyContext';
@@ -7,7 +7,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Toast from './components/Toast';
 import ScrollToTop from './components/ScrollToTop';
-import CountryPopup from './components/CountryPopup';
+import ScrollReveal from './components/ScrollReveal';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
@@ -29,14 +29,15 @@ import AdminReviews from './pages/admin/AdminReviews';
 import Shipping from './pages/Shipping';
 
 function StorefrontLayout({ children }) {
+  const { pathname } = useLocation();
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
       <Navbar />
       <main id="main" tabIndex={-1}>{children}</main>
+      <ScrollReveal routeKey={pathname} />
       <Footer />
       <Toast />
-      <CountryPopup />
     </>
   );
 }

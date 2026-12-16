@@ -20,12 +20,6 @@
 
 .navicons{ display:flex; gap:10px; align-items:center; }
 
-.currency-pill{
-  display:inline-flex; align-items:center; gap:7px; height:38px; padding:0 14px; border-radius:999px;
-  border:2px solid var(--plum); background:var(--card); font-size:13px; font-weight:800; cursor:pointer;
-}
-.currency-sep{ width:6px; height:6px; border-radius:50%; background:var(--bubblegum); }
-.currency-pill:hover{ background:var(--tint-yellow); }
 
 .nav-icon, .nav-basket{
   position:relative; width:44px; height:44px; display:grid; place-items:center; border-radius:50%;
@@ -48,7 +42,6 @@
   .navwrap{ flex-wrap:wrap; height:auto; padding-top:10px; padding-bottom:6px; row-gap:4px; gap:8px; }
   .logo img{ height:30px; }
   .navicons{ gap:2px; }
-  .currency-pill{ height:34px; padding:0 10px; gap:5px; font-size:12.5px; }
   .nav-icon, .nav-basket{ width:40px; height:40px; }
   .navlinks{ order:3; width:100%; overflow-x:auto; margin:0 -8px; padding-bottom:2px; scrollbar-width:none; gap:0; }
   .navlinks::-webkit-scrollbar{ display:none; }

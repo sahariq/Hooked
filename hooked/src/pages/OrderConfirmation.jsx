@@ -148,9 +148,6 @@ export default function OrderConfirmation() {
             <div><span>Subtotal</span><span>{formatRs(order.subtotal)}</span></div>
             <div><span>Shipping</span><span>{formatRs(order.shipping)}</span></div>
             <div className="total"><span>Total</span><span>{formatRs(order.total)}</span></div>
-            {order.displayCurrency && order.displayCurrency !== 'PKR' && order.displayTotal != null && (
-              <div className="confirm-approx"><span>Approx.</span><span>{order.displayCurrency} {order.displayTotal.toFixed(2)}</span></div>
-            )}
           </div>
 
           {order.customerEmail && <p className="confirm-email">Order details have been sent to <strong>{order.customerEmail}</strong>.</p>}

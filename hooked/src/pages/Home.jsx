@@ -14,7 +14,7 @@ import './Home.css';
 const SEO = {
   title: 'Hooked · Handmade Crochet Keychains, Coasters & Amigurumi',
   description:
-    'Shop handmade crochet keychains, coasters, amigurumi and softies, made to order in small batches in Islamabad and shipped worldwide. Custom orders welcome.',
+    'Shop handmade crochet keychains, coasters, amigurumi and softies, made to order in small batches in Islamabad and delivered across Pakistan. Custom orders welcome.',
   siteName: 'Hooked',
 };
 
@@ -23,7 +23,7 @@ const CUSTOM_ROUNDS = [
   { title: 'Tell us your idea', text: 'Colours, size, a photo of your pet, a Pinterest board. The more detail the better.' },
   { title: 'Get a quote', text: 'You hear back within 2 days with a price and a timeline. Nothing starts until you say yes.' },
   { title: 'We crochet it', text: 'Made by hand from start to finish, usually in about 2 weeks.' },
-  { title: 'It comes to you', text: 'Wrapped up carefully and sent anywhere in the world.' },
+  { title: 'It comes to you', text: 'Wrapped up carefully and delivered to your door, anywhere in Pakistan.' },
 ];
 
 export default function Home() {
@@ -48,7 +48,7 @@ export default function Home() {
           '@type': 'Organization', '@id': `${origin}/#organization`, name: SEO.siteName, url: `${origin}/`,
           description: 'Handmade-to-order crochet: coasters, keychains and amigurumi.',
           address: { '@type': 'PostalAddress', addressLocality: 'Islamabad', addressCountry: 'PK' },
-          areaServed: 'Worldwide',
+          areaServed: 'PK',
           sameAs: ['https://www.instagram.com/hooked0pk/'],
         },
       ],
@@ -79,7 +79,7 @@ export default function Home() {
           <div className="hero-copy">
             <h1>Squishy little things, crocheted by&nbsp;hand.</h1>
             <p className="hero-lede">
-              Keychains, coasters, amigurumi and softies. Every piece is made to order in Islamabad and posted anywhere in the world.
+              Keychains, coasters, amigurumi and softies. Every piece is made to order in Islamabad and delivered anywhere in Pakistan.
             </p>
             <div className="hero-ctas">
               <Link to="/shop" className="btn btn-solid btn-lg">Shop the collection</Link>

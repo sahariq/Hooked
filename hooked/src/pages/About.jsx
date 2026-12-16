@@ -16,7 +16,7 @@ const BEHIND = [];
 const SEO = {
   title: 'About Hooked · Handmade Crochet from Islamabad',
   description:
-    'Meet the maker behind Hooked: small-batch handmade crochet coasters, keychains and amigurumi, made to order in Islamabad and shipped worldwide.',
+    'Meet the maker behind Hooked: small-batch handmade crochet coasters, keychains and amigurumi, made to order in Islamabad and delivered across Pakistan.',
 };
 
 // The story is taken straight from the maker bio: nothing here is invented.
@@ -25,7 +25,7 @@ const STORY = [
   { when: 'First', title: 'Coasters', text: 'The first things I made were coasters for my own kitchen.' },
   { when: 'Then', title: 'Keychains', text: 'Then came keychains for friends.' },
   { when: 'Then', title: 'Amigurumi', text: 'Then amigurumi for their kids.' },
-  { when: 'Now', title: 'This little shop', text: 'And now, Hooked: handmade to order, shipped worldwide from Islamabad.' },
+  { when: 'Now', title: 'This little shop', text: 'And now, Hooked: handmade to order in Islamabad, delivered across Pakistan.' },
 ];
 
 const VALUES = [
@@ -37,7 +37,7 @@ const VALUES = [
 
 // `plain` is the text-only answer used for search engines' FAQ results.
 const FAQ = [
-  { q: 'Where do you ship from?', a: 'Everything is made in Islamabad, Pakistan, and I ship worldwide.', plain: 'Everything is made in Islamabad, Pakistan, and shipped worldwide.' },
+  { q: 'Where do you deliver?', a: 'Everything is made in Islamabad and delivered anywhere in Pakistan. I don’t ship internationally.', plain: 'Everything is made in Islamabad and delivered anywhere in Pakistan. There is no international shipping.' },
   {
     q: 'How long does an order take?',
     a: <>Everything is made by hand to order, so it takes about 2 weeks to make, then it's carefully packaged and sent out. See <Link to="/shipping">shipping & delivery</Link> for costs.</>,
@@ -69,7 +69,7 @@ export default function About() {
           '@type': 'Organization', '@id': `${origin}/#organization`, name: 'Hooked', url: origin, email: CONTACT_EMAIL,
           description: 'Handmade-to-order crochet: coasters, keychains and amigurumi.',
           address: { '@type': 'PostalAddress', addressLocality: 'Islamabad', addressCountry: 'PK' },
-          areaServed: 'Worldwide', sameAs: SOCIAL.instagram.url ? [SOCIAL.instagram.url] : undefined,
+          areaServed: 'PK', sameAs: SOCIAL.instagram.url ? [SOCIAL.instagram.url] : undefined,
         },
         { '@type': 'FAQPage', '@id': `${origin}/about#faq`, mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.plain } })) },
       ],

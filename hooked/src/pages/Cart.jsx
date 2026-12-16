@@ -10,14 +10,13 @@ import './Cart.css';
 
 export default function Cart() {
   const { cartId, items, loading, removeItem, updateQty, subtotal, clearLocalCart } = useCart();
-  const { countries, countryCode: defaultCountry, currencyCode: defaultCurrency, convert, currency } = useCurrency();
+  const { country, formatPrice } = useCurrency();
   const { isAuthed } = useCustomerAuth();
   const navigate = useNavigate();
 
   const [checkingOut, setCheckingOut] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
-  const [selectedCountry, setSelectedCountry] = useState(defaultCountry || 'PK');
   const [paymentMethod, setPaymentMethod] = useState(null);
   const [manualMethods, setManualMethods] = useState([]);
 
@@ -25,7 +24,6 @@ export default function Cart() {
     api.getPaymentMethods().then(setManualMethods).catch(() => setManualMethods([]));
   }, []);
 
-  const country = countries.find((c) => c.code === selectedCountry);
   const availableMethods = methodsForCountry(country, manualMethods);
   // keep the shopper's choice if it's still offered for this country, otherwise fall back to the first option
   const method = availableMethods.some((m) => m.id === paymentMethod) ? paymentMethod : availableMethods[0]?.id;
@@ -48,10 +46,10 @@ export default function Cart() {
           state: form.get('state'),
           zip: form.get('zip'),
           phone: form.get('phone'),
-          country: selectedCountry,
+          country: country?.code || 'PK',
         },
-        countryCode: selectedCountry,
-        currencyCode: defaultCurrency || country?.defaultCurrency || 'PKR',
+        countryCode: country?.code || 'PK',
+        currencyCode: 'PKR',
         paymentMethod: method,
         notes: form.get('notes') || undefined,
       });
@@ -109,7 +107,7 @@ export default function Cart() {
                   </div>
                 </div>
                 <div className="cart-row-right">
-                  <span className="cart-price">{currency?.symbol || 'Rs'} {convert(item.price * item.qty).toFixed(2)}</span>
+                  <span className="cart-price">{formatPrice(item.price * item.qty)}</span>
                   <button type="button" className="remove-btn" onClick={() => removeItem(item.itemId)}>Remove</button>
                 </div>
               </li>
@@ -119,18 +117,9 @@ export default function Cart() {
           <div className="cart-summary">
             <h2>Order summary</h2>
 
-            {!checkingOut && (
-              <label className="ship-to-label">
-                Shipping to
-                <select value={selectedCountry} onChange={(e) => setSelectedCountry(e.target.value)}>
-                  {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-                </select>
-              </label>
-            )}
-
-            <div className="summary-row"><span>Subtotal</span><span>{currency?.symbol || 'Rs'} {convert(subtotal).toFixed(2)}</span></div>
-            <div className="summary-row"><span>Shipping</span><span>{currency?.symbol || 'Rs'} {convert(shippingPkr).toFixed(2)}</span></div>
-            <div className="summary-row total"><span>Total</span><span>{currency?.symbol || 'Rs'} {convert(totalPkr).toFixed(2)}</span></div>
+            <div className="summary-row"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
+            <div className="summary-row"><span>Delivery in Pakistan</span><span>{formatPrice(shippingPkr)}</span></div>
+            <div className="summary-row total"><span>Total</span><span>{formatPrice(totalPkr)}</span></div>
 
             {!checkingOut ? (
               <button className="btn btn-solid btn-lg" onClick={() => setCheckingOut(true)}>Check out</button>
@@ -169,7 +158,7 @@ export default function Cart() {
                 {!isAuthed && <p className="guest-note">Checking out as guest - <Link to="/login">sign in</Link> to save this order to your account.</p>}
                 {error && <p className="checkout-error">{error}</p>}
                 <button type="submit" className="btn btn-solid btn-lg" disabled={submitting || !method}>
-                  {submitting ? 'Placing order…' : `Place order, ${currency?.symbol || 'Rs'} ${convert(totalPkr).toFixed(2)}`}
+                  {submitting ? 'Placing order…' : `Place order, ${formatPrice(totalPkr)}`}
                 </button>
               </form>
             )}

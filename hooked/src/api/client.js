@@ -48,7 +48,6 @@ export const api = {
 
   // currency / country
   getCountries: () => request('/currency/countries'),
-  getRates: () => request('/currency/rates'),
 
   // cart
   createCart: () => request('/cart', { method: 'POST' }),
