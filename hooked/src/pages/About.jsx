@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import MakerSection from '../components/MakerSection';
+import StoryThread from '../components/StoryThread';
 import { SOCIAL } from '../lib/social';
 import useSeo from '../hooks/useSeo';
 import './About.css';
@@ -21,11 +22,11 @@ const SEO = {
 
 // The story is taken straight from the maker bio: nothing here is invented.
 const STORY = [
-  { when: '2021', title: 'A rainy week, a hook', text: 'I picked up a hook and never really put it down.' },
-  { when: 'First', title: 'Coasters', text: 'The first things I made were coasters for my own kitchen.' },
-  { when: 'Then', title: 'Keychains', text: 'Then came keychains for friends.' },
-  { when: 'Then', title: 'Amigurumi', text: 'Then amigurumi for their kids.' },
-  { when: 'Now', title: 'This little shop', text: 'And now, Hooked: handmade to order in Islamabad, delivered across Pakistan.' },
+  { when: '2021', picture: 'rain', title: 'A rainy week, a hook', text: 'I picked up a hook and never really put it down.' },
+  { when: 'First', picture: 'coaster', title: 'Coasters', text: 'The first things I made were coasters for my own kitchen.' },
+  { when: 'Then', picture: 'keychain', title: 'Keychains', text: 'Then came keychains for friends.' },
+  { when: 'Then', picture: 'bunny', title: 'Amigurumi', text: 'Then amigurumi for their kids.' },
+  { when: 'Now', picture: 'shop', title: 'This little shop', text: 'And now, Hooked: handmade to order in Islamabad, delivered across Pakistan.' },
 ];
 
 const VALUES = [
@@ -80,22 +81,13 @@ export default function About() {
     <>
       <MakerSection variant="about" />
 
-      {/* ---------- the story, as a foundation chain: one chain stitch per chapter ---------- */}
+      {/* ---------- the story, told along a strand of yarn that unspools as you scroll ---------- */}
       <section className="section ab-story" aria-labelledby="ab-story-title">
         <div className="wrap">
           <div className="section-head">
             <h2 id="ab-story-title">From one hook to a little shop</h2>
           </div>
-          <ol className="ab-chain">
-            {STORY.map((s) => (
-              <li key={s.title}>
-                <span className="ab-chain-loop" aria-hidden="true" />
-                <span className="ab-chain-when">{s.when}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </li>
-            ))}
-          </ol>
+          <StoryThread chapters={STORY} />
         </div>
       </section>
 

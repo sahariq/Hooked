@@ -15,7 +15,7 @@ import { useEffect } from 'react';
 
 // Layout containers whose children should arrive one by one instead of moving as one block
 const GROUPS = [
-  '.prod-grid', '.cats', '.review-list', '.custom-rounds', '.co-rounds', '.ab-chain', '.ab-values-grid',
+  '.prod-grid', '.cats', '.review-list', '.custom-rounds', '.co-rounds', '.ab-values-grid',
   '.shipping-grid', '.cart-items', '.ab-faq-list', '.order-list', '.address-list', '.ab-photos',
   '.hero-grid', '.custom-grid', '.maker-grid', '.co-layout', '.product-layout', '.co-head-grid',
   '.cart-layout', '.ab-faq-grid', '.favs-head', '.ab-contact-inner',
