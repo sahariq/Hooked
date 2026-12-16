@@ -10,7 +10,8 @@
     "migrate": "node src/db/migrate.js",
     "seed": "node src/db/seed.js",
     "seed:currency": "node src/db/seedCurrency.js",
-    "import:reviews": "node src/db/importReviews.js"
+    "import:reviews": "node src/db/importReviews.js",
+    "email:test": "node src/db/emailTest.js"
   },
   "license": "ISC",
   "dependencies": {
@@ -23,6 +24,7 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.11.0",
+    "nodemailer": "^6.9.16",
     "pg": "^8.22.0",
     "uuid": "^14.0.1"
   },

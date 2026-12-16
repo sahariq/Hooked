@@ -21,6 +21,7 @@ import currencyRouter from './routes/currency.js';
 import reviewsRouter from './routes/reviews.js';
 import { manualMethods } from './services/paymentConfig.js';
 import { startOrderExpiry } from './services/orderLifecycle.js';
+import { emailProvider, verifyMailer } from './services/mailer.js';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -138,6 +139,19 @@ const server = app.listen(PORT, () => {
   console.log(`Hooked backend listening on port ${PORT} (${isProd ? 'production' : 'development'})`);
 });
 startOrderExpiry();
+
+// Email: say how it's being sent, and catch a wrong Gmail app password at startup rather than on a customer's order
+{
+  const provider = emailProvider();
+  if (!provider) {
+    console.warn(`${isProd ? 'WARNING: ' : ''}Emails are OFF - they're printed here instead of sent. Set SMTP_USER/SMTP_PASS (Gmail) or RESEND_API_KEY, see .env.example.`);
+  } else {
+    verifyMailer().then((r) => {
+      if (r.ok) console.log(`Emails: sending via ${provider === 'smtp' ? process.env.SMTP_USER : 'Resend'}`);
+      else console.error(`Emails: ${provider} login FAILED - ${r.error}. Check SMTP_USER / SMTP_PASS.`);
+    });
+  }
+}
 
 function shutdown(signal) {
   console.log(`${signal} received, shutting down...`);

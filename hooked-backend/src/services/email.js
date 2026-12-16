@@ -1,13 +1,11 @@
-// Customer + shop-owner emails via Resend (https://resend.com).
-// Set RESEND_API_KEY and RESEND_FROM_EMAIL in .env to send real emails.
-// Without a key, emails are just logged to the console so the flow can be built/tested locally.
+// Customer + shop-owner emails. How they're sent (Gmail, Resend, or printed to the console in
+// development) is decided in mailer.js from the settings in .env.
 //
-// Every value that came from a customer is passed through esc() - these emails go out from the
-// shop's own domain, so unescaped HTML would let anyone send branded phishing through the store.
+// Every value that came from a customer is passed through esc() - these emails go out in the
+// shop's name, so unescaped HTML would let anyone send branded phishing through the store.
 
 import { frontendUrl, manualMethod, paymentWindowHours } from './paymentConfig.js';
-
-const RESEND_URL = 'https://api.resend.com/emails';
+import { sendMail } from './mailer.js';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -18,29 +16,10 @@ const firstName = (name) => esc(String(name || '').trim().split(/\s+/)[0] || 'th
 const METHOD_LABELS = { cod: 'Cash on Delivery', easypaisa: 'Easypaisa', bank_transfer: 'Bank transfer', card: 'Card' };
 export const methodLabel = (m) => METHOD_LABELS[m] || m;
 
-async function sendEmail({ to, subject, html }) {
-  if (!to) return { mock: true };
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL || 'Hooked <orders@hookedcrochet.com>';
+const sendEmail = (msg) => sendMail(msg);
 
-  if (!apiKey) {
-    console.log(`\n[email:mock] To: ${to}\n[email:mock] Subject: ${subject}\n[email:mock] (set RESEND_API_KEY to send for real)\n`);
-    return { mock: true };
-  }
-
-  const res = await fetch(RESEND_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to, subject, html }),
-    signal: AbortSignal.timeout(10_000),
-  });
-
-  if (!res.ok) {
-    console.error('[email] Resend request failed:', await res.text());
-    return { mock: false, error: true };
-  }
-  return { mock: false, error: false };
-}
+// Customers are in Pakistan, so dates are shown in Pakistan time
+const pkTime = (d) => new Date(d).toLocaleString('en-PK', { timeZone: 'Asia/Karachi', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 const wrap = (inner) =>
   `<div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; color: #4A3540; line-height: 1.55;">${inner}</div>`;
@@ -90,7 +69,7 @@ export async function sendPaymentInstructionsEmail(order, items, token) {
     ${d.notes ? `<p>${esc(d.notes)}</p>` : ''}
     ${itemTable(items)}
     <p>Once you've sent it, enter your transaction ID on <a href="${esc(orderLink(order, token))}">your order page</a>
-    so we can match your payment. Please pay by <strong>${esc(due.toUTCString())}</strong> - unpaid orders are released after that.</p>`);
+    so we can match your payment. Please pay by <strong>${esc(pkTime(due))}</strong>. Unpaid orders are released after that.</p>`);
   return sendEmail({ to: order.customer_email, subject: `Order ${order.order_number}: how to pay`, html });
 }
 
@@ -114,7 +93,17 @@ export async function notifyAdminPaymentClaimed(order) {
     <p>Transaction ID: <strong>${esc(order.payment_reference)}</strong>${order.payment_sender ? `<br/>Sent from: ${esc(order.payment_sender)}` : ''}</p>
     <p>Check your account. If the money is there, click <em>Confirm payment</em> on the order in the admin dashboard
     (<a href="${esc(frontendUrl())}/admin/orders">open orders</a>).</p>`);
-  return sendEmail({ to, subject: `Payment to check: ${order.order_number}`, html });
+  return sendEmail({ to, subject: `Payment to check: ${order.order_number}`, html, replyTo: order.customer_email });
+}
+
+/** Tells the shop owner about a new custom-order request. Replying to the email answers the customer directly. */
+export async function notifyAdminCustomRequest(request) {
+  const to = process.env.ADMIN_NOTIFY_EMAIL || process.env.ADMIN_EMAIL;
+  const html = wrap(`
+    <p>New custom order request from <strong>${esc(request.name)}</strong> (${esc(request.email)})${request.category ? `, for: <strong>${esc(request.category)}</strong>` : ''}.</p>
+    <blockquote style="margin:16px 0; padding:12px 16px; border-left:4px solid #EC5F95; background:#FFF7F9; white-space:pre-line;">${esc(request.message)}</blockquote>
+    <p>Reply to this email to answer them with a quote, or see it in <a href="${esc(frontendUrl())}/admin/custom-orders">Admin, Custom requests</a>.</p>`);
+  return sendEmail({ to, subject: `Custom order request from ${request.name}`, html, replyTo: request.email });
 }
 
 export async function sendCustomOrderAckEmail(request) {

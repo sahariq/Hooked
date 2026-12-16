@@ -7,6 +7,7 @@ import { requireAdmin, optionalAdmin } from '../middleware/auth.js';
 import { optionalCustomer } from '../middleware/customerAuth.js';
 import { ALL_METHODS, MANUAL_METHODS, manualMethod, manualMethodAvailable, paymentWindowHours } from '../services/paymentConfig.js';
 import { cancelOrder } from '../services/orderLifecycle.js';
+import { emailEnabled } from '../services/mailer.js';
 import {
   sendOrderConfirmationEmail, sendPaymentInstructionsEmail, sendPaymentNotFoundEmail, notifyAdminPaymentClaimed,
 } from '../services/email.js';
@@ -35,7 +36,7 @@ function serializeOrder(row, items = null, full = true) {
     paidAt: row.paid_at || null,
     status: row.status,
     // whether order emails actually go out (false until RESEND_API_KEY is set), so the page never claims an email was sent when it wasn't
-    emailUpdates: !!process.env.RESEND_API_KEY,
+    emailUpdates: emailEnabled(),
     createdAt: row.created_at,
     items: items ? items.map((i) => ({
       productId: i.product_id,

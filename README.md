@@ -59,7 +59,7 @@ npm run dev   # http://localhost:3000
   - Each method switches on as soon as its account details are set in `.env` (see `hooked-backend/.env.example`). Account numbers never live in the code.
   - One transaction ID can't be used for two orders.
 - Order confirmation page (`/order/:id?token=…`) shows the itemized receipt. The token comes from checkout and the order emails; signed-in customers don't need it.
-- Order emails via **Resend** - without `RESEND_API_KEY` set, emails are logged to the console instead of sent, so this also works out of the box in development
+- **Emails** (order confirmations, payment instructions, payment received / not found, custom-request replies, and alerts to you when a customer reports a payment or sends a custom request) go out through **Gmail** (SMTP_USER + an app password, no domain needed) or **Resend** (needs a verified domain). With neither set, they're only printed to the server console and the order page tells customers to save their order link instead of claiming an email was sent. Test with `npm run email:test -- you@example.com` in `hooked-backend/`.
 
 ### Reviews
 - Real customer reviews only. A product's stars and review count are calculated from its published reviews; products with no reviews show no stars.
@@ -105,7 +105,7 @@ npm run dev   # http://localhost:3000
 | `EASYPAISA_ACCOUNT_TITLE` / `EASYPAISA_NUMBER` | Turns on Easypaisa payments (Pakistan; change with `EASYPAISA_COUNTRIES`) |
 | `BANK_ACCOUNT_TITLE` / `BANK_NAME` / `BANK_IBAN` / `BANK_ACCOUNT_NUMBER` / `BANK_NOTES` | Turns on bank transfer |
 | `PAYMENT_WINDOW_HOURS` | Hours to pay before an unpaid order is released (default 48) |
-| `RESEND_API_KEY` / `RESEND_FROM_EMAIL` | Leave blank to log emails to console during development |
+| `SMTP_USER` / `SMTP_PASS` / `EMAIL_FROM` | Send emails from a Gmail account (SMTP_PASS is a Google app password). Or `RESEND_API_KEY` if you have a domain. Blank = emails only printed to the console |
 | `ADMIN_NOTIFY_EMAIL` | Where "customer says they paid" alerts go (defaults to `ADMIN_EMAIL`) |
 
 ## How the pieces fit together
@@ -138,7 +138,7 @@ npm run seed:currency  # sets up Pakistan (delivery Rs 250, cash on delivery) an
 ## Honest gaps / next steps
 
 - **Payments are checked by hand**: you confirm each Easypaisa / bank payment yourself. Once order volume grows, Easypaisa's merchant API (or a gateway) can confirm payments automatically - that needs a merchant account first.
-- **Real emails**: works today via console logging, needs a Resend API key to actually send. Customers rely on these emails to get back to their order page, so set this up before launch.
+- **Emails need switching on**: add a Gmail app password (see `.env.example`), then run `npm run email:test`.
 - **Guest carts aren't tied to an owner**: anyone holding a cart's id can change it. The ids are random UUIDs, so this only matters if one leaks.
 - **Admin dashboard is not yet a separate deployable app** - it currently lives at `/admin` inside the same storefront React app. If you want it on its own subdomain (e.g. `admin.hookedcrochet.com`) as originally planned, that's a follow-up: splitting it into its own Vite project is straightforward since the admin pages are already self-contained.
 - **No password reset flow** for customer accounts yet.
