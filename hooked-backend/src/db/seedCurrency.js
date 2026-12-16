@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { pool } from './pool.js';
 
 // Fixed exchange rates: how many PKR equal 1 unit of the currency.
@@ -54,7 +55,9 @@ async function seedCurrenciesAndCountries() {
 }
 
 // allow running standalone: `node src/db/seedCurrency.js`
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL handles Windows drive letters and spaces; the old `file://${argv[1]}` comparison never matched
+// on Windows, so `npm run seed:currency` exited "successfully" without seeding anything.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   seedCurrenciesAndCountries()
     .then(() => pool.end())
     .catch((err) => { console.error(err); process.exit(1); });

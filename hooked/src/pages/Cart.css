@@ -53,6 +53,7 @@
 }
 .payment-option.active{ border-color:var(--cherry); background:var(--cream-2); }
 .payment-option.disabled{ opacity:.5; cursor:not-allowed; }
+.payment-hint{ display:block; font-size:11.5px; color:#7a7161; margin-top:2px; }
 .guest-note{ font-size:12px; color:#7a7161; }
 .guest-note a{ color:var(--cherry-dark); font-weight:600; }
 

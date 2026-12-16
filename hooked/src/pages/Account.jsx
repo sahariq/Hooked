@@ -4,6 +4,7 @@ import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { api } from '../api/client';
 import { ScissorsIcon, StitchRow } from '../components/CrochetMotifs';
+import { paymentLabel } from '../lib/payments';
 import './Account.css';
 
 export default function Account() {
@@ -79,7 +80,7 @@ export default function Account() {
                 <div className="order-row" key={o.id}>
                   <div>
                     <h3>{o.orderNumber}</h3>
-                    <p className="order-date">{new Date(o.createdAt).toLocaleDateString()} · {o.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Card'}</p>
+                    <p className="order-date">{new Date(o.createdAt).toLocaleDateString()} · {paymentLabel(o.paymentMethod)}</p>
                   </div>
                   <span className={`pill-status ${o.status}`}>{o.status.replace('_', ' ')}</span>
                   <span className="order-total">{o.displayCurrency} {Number(o.displayTotal ?? o.total).toFixed(2)}</span>

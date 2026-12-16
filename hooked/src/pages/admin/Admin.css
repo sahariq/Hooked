@@ -25,12 +25,12 @@
 .admin-header h1{ font-size:28px; }
 .admin-header p{ color:#7a7161; font-size:13.5px; margin-top:4px; }
 
-.admin-cards{ display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:40px; }
+.admin-cards{ display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:18px; margin-bottom:40px; }
 .admin-card{ background:var(--paper); border:1px solid var(--line); border-radius:16px; padding:22px; }
 .admin-card .label{ font-family:'DM Mono',monospace; font-size:11px; text-transform:uppercase; color:#7a7161; margin-bottom:8px; display:block; }
 .admin-card .value{ font-size:28px; font-family:'Fraunces',serif; font-weight:600; color:var(--ink); }
 
-.admin-table-wrap{ background:var(--paper); border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+.admin-table-wrap{ background:var(--paper); border:1px solid var(--line); border-radius:16px; overflow-x:auto; }
 table.admin-table{ width:100%; border-collapse:collapse; font-size:13.5px; }
 table.admin-table th{
   text-align:left; padding:14px 18px; background:var(--cream-2); font-family:'DM Mono',monospace;
@@ -84,6 +84,18 @@ table.admin-table tr:hover td{ background:rgba(232,130,159,.05); }
 .row-actions{ display:flex; gap:10px; }
 .row-actions button{ background:none; border:none; color:#7a7161; font-size:12.5px; cursor:pointer; text-decoration:underline; }
 .row-actions button:hover{ color:var(--cherry); }
+.row-actions button:disabled{ opacity:.5; cursor:wait; }
+.payment-actions{ margin-top:8px; flex-wrap:wrap; }
+.payment-actions button.confirm{ color:#2e7d4f; font-weight:600; }
+
+.admin-subtle{ color:#7a7161; font-size:12px; }
+.order-toggle{ background:none; border:none; padding:0; font:inherit; color:var(--ink); cursor:pointer; white-space:nowrap; }
+.order-toggle:hover{ color:var(--cherry-dark); }
+table.admin-table tr.order-details-row td{ background:var(--cream); }
+.order-details{ display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:18px; font-size:13px; line-height:1.6; }
+.order-details h4{ font-family:'DM Mono',monospace; font-size:11px; text-transform:uppercase; color:#7a7161; margin-bottom:4px; font-weight:500; }
+.admin-card.highlight{ border-color:var(--cherry); background:var(--cream-2); }
+.admin-card a{ color:inherit; text-decoration:none; }
 
 @media(max-width:900px){
   .admin-shell{ grid-template-columns:1fr; }

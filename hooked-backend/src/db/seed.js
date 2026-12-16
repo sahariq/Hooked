@@ -27,6 +27,13 @@ const products = [
 ];
 
 async function seed() {
+  // Check admin credentials first, so a bad config doesn't leave a half-seeded database
+  const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD || '';
+  if (!adminEmail || adminPassword.length < 12) {
+    throw new Error('Set ADMIN_EMAIL and ADMIN_PASSWORD (at least 12 characters) in .env before seeding');
+  }
+
   console.log('Seeding categories...');
   const categoryIds = {};
   for (const c of categories) {
@@ -55,15 +62,18 @@ async function seed() {
     );
   }
 
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@hookedcrochet.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'changeme123';
+  // Re-running the seed (e.g. to reload products) must not silently reset a password the admin has since changed.
+  // To deliberately reset it, run with ADMIN_RESET_PASSWORD=true.
   const hash = await bcrypt.hash(adminPassword, 10);
-  await pool.query(
+  const reset = process.env.ADMIN_RESET_PASSWORD === 'true';
+  const { rowCount } = await pool.query(
     `INSERT INTO admins (email, password_hash) VALUES ($1, $2)
-     ON CONFLICT (email) DO UPDATE SET password_hash=$2`,
+     ON CONFLICT (email) DO ${reset ? 'UPDATE SET password_hash = EXCLUDED.password_hash' : 'NOTHING'}`,
     [adminEmail, hash]
   );
-  console.log(`Admin user ready: ${adminEmail} (password set from ADMIN_PASSWORD or default 'changeme123')`);
+  console.log(rowCount
+    ? `Admin user ready: ${adminEmail} (password from ADMIN_PASSWORD)`
+    : `Admin ${adminEmail} already exists - password left unchanged (set ADMIN_RESET_PASSWORD=true to reset it)`);
 
   console.log('Seed complete.');
   await pool.end();

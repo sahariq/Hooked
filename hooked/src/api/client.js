@@ -58,10 +58,14 @@ export const api = {
     request(`/cart/${cartId}/items/${itemId}`, { method: 'PATCH', body: JSON.stringify({ qty }) }),
   removeCartItem: (cartId, itemId) => request(`/cart/${cartId}/items/${itemId}`, { method: 'DELETE' }),
 
-  // orders
+  // payments
+  getPaymentMethods: () => request('/payment-methods'),
+
+  // orders - `token` is the order's viewToken (from checkout / the order emails); a signed-in owner doesn't need it
   createOrder: (body) => request('/orders', { method: 'POST', body: JSON.stringify(body) }, 'customer'),
-  getOrder: (id) => request(`/orders/${id}`),
-  mockPay: (id) => request(`/orders/${id}/mock-pay`, { method: 'POST' }),
+  getOrder: (id, token) => request(`/orders/${id}${token ? `?token=${encodeURIComponent(token)}` : ''}`, {}, 'customer'),
+  claimPayment: (id, body, token) =>
+    request(`/orders/${id}/payment-claim`, { method: 'POST', body: JSON.stringify({ ...body, token }) }, 'customer'),
 
   // custom orders
   submitCustomOrder: (body) => request('/custom-orders', { method: 'POST', body: JSON.stringify(body) }),
@@ -81,8 +85,13 @@ export const api = {
   adminLogin: (email, password) => request('/admin/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
   adminMe: () => request('/admin/me', {}, 'admin'),
   adminDashboard: () => request('/admin/dashboard', {}, 'admin'),
-  adminOrders: (status) => request(`/orders${status ? `?status=${status}` : ''}`, {}, 'admin'),
+  adminOrders: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+    return request(`/orders${qs ? `?${qs}` : ''}`, {}, 'admin');
+  },
   adminUpdateOrderStatus: (id, status) => request(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }, 'admin'),
+  adminConfirmPayment: (id) => request(`/orders/${id}/confirm-payment`, { method: 'POST' }, 'admin'),
+  adminRejectPayment: (id) => request(`/orders/${id}/reject-payment`, { method: 'POST' }, 'admin'),
   adminCustomOrders: (status) => request(`/custom-orders${status ? `?status=${status}` : ''}`, {}, 'admin'),
   adminUpdateCustomOrderStatus: (id, status) => request(`/custom-orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }, 'admin'),
   adminCreateProduct: (body) => request('/products', { method: 'POST', body: JSON.stringify(body) }, 'admin'),

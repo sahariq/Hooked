@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ProductArt from '../components/ProductArt';
 import { StitchRow } from '../components/CrochetMotifs';
@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { api } from '../api/client';
+import { methodsForCountry } from '../lib/payments';
 import './Cart.css';
 
 export default function Cart() {
@@ -18,9 +19,17 @@ export default function Cart() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [selectedCountry, setSelectedCountry] = useState(defaultCountry || 'PK');
-  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [paymentMethod, setPaymentMethod] = useState(null);
+  const [manualMethods, setManualMethods] = useState([]);
+
+  useEffect(() => {
+    api.getPaymentMethods().then(setManualMethods).catch(() => setManualMethods([]));
+  }, []);
 
   const country = countries.find((c) => c.code === selectedCountry);
+  const availableMethods = methodsForCountry(country, manualMethods);
+  // keep the shopper's choice if it's still offered for this country, otherwise fall back to the first option
+  const method = availableMethods.some((m) => m.id === paymentMethod) ? paymentMethod : availableMethods[0]?.id;
   const shippingPkr = country?.shippingFlat ?? 0;
   const totalPkr = subtotal + shippingPkr;
 
@@ -39,14 +48,17 @@ export default function Cart() {
           city: form.get('city'),
           state: form.get('state'),
           zip: form.get('zip'),
+          phone: form.get('phone'),
+          country: selectedCountry,
         },
         countryCode: selectedCountry,
         currencyCode: defaultCurrency || country?.defaultCurrency || 'PKR',
-        paymentMethod,
+        paymentMethod: method,
         notes: form.get('notes') || undefined,
       });
       clearLocalCart();
-      navigate(`/order/${order.id}`);
+      // the view token lets a guest see their order and report their payment
+      navigate(`/order/${order.id}?token=${encodeURIComponent(order.viewToken)}`);
     } catch (err) {
       setError(err.message || 'Something went wrong placing your order.');
     } finally {
@@ -118,7 +130,7 @@ export default function Cart() {
             {!checkingOut && (
               <label className="ship-to-label">
                 Shipping to
-                <select value={selectedCountry} onChange={(e) => { setSelectedCountry(e.target.value); if (e.target.value !== 'PK' && paymentMethod === 'cod') setPaymentMethod('card'); }}>
+                <select value={selectedCountry} onChange={(e) => setSelectedCountry(e.target.value)}>
                   {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
                 </select>
               </label>
@@ -134,6 +146,7 @@ export default function Cart() {
               <form className="checkout-form" onSubmit={handleCheckout}>
                 <input name="name" placeholder="Full name" required />
                 <input name="email" type="email" placeholder="Email" required />
+                <input name="phone" type="tel" placeholder="Phone (for the courier)" required maxLength={30} />
                 <input name="line1" placeholder="Shipping address" required />
                 <div className="checkout-row">
                   <input name="city" placeholder="City" required />
@@ -141,21 +154,25 @@ export default function Cart() {
                   <input name="zip" placeholder="Postal code" />
                 </div>
 
-                <div className="payment-options">
-                  <label className={`payment-option ${paymentMethod === 'card' ? 'active' : ''}`}>
-                    <input type="radio" name="pm" checked={paymentMethod === 'card'} onChange={() => setPaymentMethod('card')} />
-                    Card (Safepay)
-                  </label>
-                  <label className={`payment-option ${paymentMethod === 'cod' ? 'active' : ''} ${!country?.codAvailable ? 'disabled' : ''}`}>
-                    <input type="radio" name="pm" disabled={!country?.codAvailable} checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} />
-                    Cash on Delivery {!country?.codAvailable && '(Pakistan only)'}
-                  </label>
+                <div className="payment-options" role="radiogroup" aria-label="Payment method">
+                  {availableMethods.length === 0 && (
+                    <p className="checkout-error">Sorry, we can't take payments for {country?.name || 'this country'} yet - please contact us.</p>
+                  )}
+                  {availableMethods.map((m) => (
+                    <label key={m.id} className={`payment-option ${method === m.id ? 'active' : ''}`}>
+                      <input type="radio" name="pm" checked={method === m.id} onChange={() => setPaymentMethod(m.id)} />
+                      <span>
+                        {m.label}
+                        <span className="payment-hint">{m.hint}</span>
+                      </span>
+                    </label>
+                  ))}
                 </div>
 
                 <textarea name="notes" rows="2" placeholder="Order notes (optional)" />
                 {!isAuthed && <p className="guest-note">Checking out as guest - <Link to="/login">sign in</Link> to save this order to your account.</p>}
                 {error && <p className="checkout-error">{error}</p>}
-                <button type="submit" className="btn btn-solid btn-lg" disabled={submitting}>
+                <button type="submit" className="btn btn-solid btn-lg" disabled={submitting || !method}>
                   {submitting ? 'Placing order…' : `Place Order - ${currency?.symbol || 'Rs'} ${convert(totalPkr).toFixed(2)}`}
                 </button>
               </form>

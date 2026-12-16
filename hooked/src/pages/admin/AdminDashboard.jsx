@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../../api/client';
+import { formatRs } from '../../lib/payments';
 
 export default function AdminDashboard() {
   const [stats, setStats] = useState(null);
@@ -22,9 +24,15 @@ export default function AdminDashboard() {
 
       {stats && (
         <div className="admin-cards">
+          <div className={`admin-card ${stats.paymentsToCheck > 0 ? 'highlight' : ''}`}>
+            <Link to="/admin/orders">
+              <span className="label">Payments To Check</span>
+              <span className="value">{stats.paymentsToCheck}</span>
+            </Link>
+          </div>
           <div className="admin-card">
             <span className="label">Lifetime Revenue</span>
-            <span className="value">${stats.lifetimeRevenue.toFixed(2)}</span>
+            <span className="value">{formatRs(stats.lifetimeRevenue)}</span>
           </div>
           <div className="admin-card">
             <span className="label">Total Orders</span>
