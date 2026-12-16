@@ -75,8 +75,8 @@ npm run dev   # http://localhost:3000
 ### Look and feel
 - The design is a crochet pattern book: colours and fonts are tokens at the top of `hooked/src/index.css`; the self-crocheting granny square on the home page is `components/GrannySquare.jsx` with its pattern text in `lib/granny.js`.
 
-### Shipping & Delivery page (`/shipping`)
-- Making time ("about 2 weeks") is set at the top of `hooked/src/pages/Shipping.jsx`. Shipping prices are read from the `countries` table, so the page always matches checkout.
+### Shipping & delivery (a section of the About page, `/about#shipping`; old `/shipping` links redirect there)
+- Making time ("about 2 weeks") is set at the top of `hooked/src/components/ShippingInfo.jsx`. Shipping prices are read from the `countries` table, so the page always matches checkout.
 - Faster delivery costs extra and is arranged by hand: customers put their date in the order notes or message on Instagram, and you confirm the price.
 
 ### Scroll animations
@@ -133,7 +133,7 @@ PostgreSQL (Railway) - products, categories, customers, addresses, carts, orders
 ## Deploying
 
 - **Frontend → Vercel**: point it at `hooked/`, set `VITE_API_URL` to your deployed backend's `/api` URL.
-npm run seed:currency  # sets up Pakistan (delivery Rs 250, cash on delivery) and PKR
+- **Backend → Railway**: deploy `hooked-backend/`, attach a Railway Postgres addon, set `DATABASE_URL` to Railway's connection string, `PGSSL=true`, `NODE_ENV=production`, `CORS_ORIGIN` to your Vercel domain, `JWT_SECRET`, `ADMIN_EMAIL` / `ADMIN_PASSWORD`, and your Easypaisa / bank / email settings (see `.env.example`). Database migrations run automatically every time the backend starts (`npm start`). Run `npm run seed && npm run seed:currency` once via Railway's shell on a fresh database.
 
 ## Honest gaps / next steps
 

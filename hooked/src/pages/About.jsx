@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import MakerSection from '../components/MakerSection';
 import StoryThread from '../components/StoryThread';
+import ShippingInfo from '../components/ShippingInfo';
 import { SOCIAL } from '../lib/social';
 import useSeo from '../hooks/useSeo';
 import useFlood from '../hooks/useFlood';
@@ -43,7 +44,7 @@ const FAQ = [
   { q: 'Where do you deliver?', a: 'Everything is made in Islamabad and delivered anywhere in Pakistan. I don’t ship internationally.', plain: 'Everything is made in Islamabad and delivered anywhere in Pakistan. There is no international shipping.' },
   {
     q: 'How long does an order take?',
-    a: <>Everything is made by hand to order, so it takes about 2 weeks to make, then it's carefully packaged and sent out. See <Link to="/shipping">shipping & delivery</Link> for costs.</>,
+    a: <>Everything is made by hand to order, so it takes about 2 weeks to make, then it's carefully packaged and sent out. See <Link to="/about#shipping">shipping & delivery</Link> for costs.</>,
     plain: 'Everything is made by hand to order, so it takes about 2 weeks to make, then it is carefully packaged and sent out.',
   },
   {
@@ -132,6 +133,8 @@ export default function About() {
       )}
 
       {/* ---------- questions ---------- */}
+      <ShippingInfo />
+
       <section className="section ab-faq" aria-labelledby="ab-faq-title">
         <div className="wrap ab-faq-grid">
           <div className="section-head">

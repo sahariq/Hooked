@@ -1,12 +1,9 @@
-.shipping-page{ padding-top:56px; }
-.shipping-head{ max-width:760px; margin-bottom:40px; }
-.shipping-head h1{ font-size:clamp(46px, 6vw, 84px); }
-.shipping-head p{ font-size:18px; color:var(--plum-2); margin-top:14px; max-width:52ch; }
+.ab-shipping{ scroll-margin-top:110px; }
 
 .shipping-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:28px; align-items:start; }
 .shipping-card{ background:var(--card); border:2.5px solid var(--plum); border-radius:22px; padding:28px 28px 24px; box-shadow:0 6px 0 var(--plum); }
 .shipping-card.highlight{ background:var(--butter); }
-.shipping-card h2{ font-family:var(--text); font-weight:800; font-size:23px; letter-spacing:-0.01em; margin-bottom:12px; }
+.shipping-card h3{ font-family:var(--text); font-weight:800; font-size:23px; letter-spacing:-0.01em; margin-bottom:12px; }
 .shipping-price{
   display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:18px 0 4px !important; padding:16px 18px;
   border:2.5px solid var(--plum); border-radius:14px; background:var(--tint-mint); color:var(--plum) !important;

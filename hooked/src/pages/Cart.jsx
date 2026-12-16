@@ -240,7 +240,7 @@ export default function Cart() {
                 <Field as="textarea" name="notes" label="Order notes" optional rows={2} maxLength={1000} placeholder="Need it by a certain date? Tell us here" />
                 <p className="guest-note">
                   Everything is made by hand, so orders take about 2 weeks to make. Faster delivery is possible for an extra
-                  charge - <Link to="/shipping">see shipping & delivery</Link>.
+                  charge - <Link to="/about#shipping">see shipping & delivery</Link>.
                 </p>
                 {!isAuthed && <p className="guest-note">Checking out as guest - <Link to="/login">sign in</Link> to save this order to your account.</p>}
                 {error && <p className="checkout-error" role="alert">{error}</p>}

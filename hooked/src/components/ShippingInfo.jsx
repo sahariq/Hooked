@@ -1,42 +1,32 @@
 import { Link } from 'react-router-dom';
 import { useCurrency } from '../context/CurrencyContext';
 import { SOCIAL } from '../lib/social';
-import useSeo from '../hooks/useSeo';
-import PageHero from '../components/PageHero';
-import CustomCta from '../components/CustomCta';
-import './Shipping.css';
+import Lift from './Lift';
+import './ShippingInfo.css';
 
 /* ✏️ EDIT ME: delivery wording lives here. The delivery price comes from the countries table
-   (Pakistan's shipping_flat_cents), so it always matches what checkout charges. */
+   (Pakistan's shipping_flat_cents), so it always matches what checkout charges.
+   Shown on the About page, at /about#shipping (old /shipping links redirect there). */
 const MAKING_TIME = 'about 2 weeks';
 
-export default function Shipping() {
+export default function ShippingInfo() {
   const { country, formatPrice } = useCurrency();
   const deliveryPrice = country ? formatPrice(country.shippingFlat) : null;
-
-  useSeo({
-    title: 'Shipping & Delivery · Hooked',
-    description: `Every Hooked piece is crocheted by hand to order, which takes ${MAKING_TIME}, then delivered anywhere in Pakistan.`,
-    path: '/shipping',
-  });
-
   const insta = SOCIAL.instagram.url
     ? <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">on Instagram @{SOCIAL.instagram.handle}</a>
     : 'on Instagram';
 
   return (
-    <>
-    <section className="section shipping-page">
+    <section className="section ab-shipping" id="shipping" aria-labelledby="shipping-title">
       <div className="wrap">
-        <PageHero
-          title={['Shipping &', 'delivery']}
-          lede="Everything is crocheted by hand once you order it, then delivered to your door anywhere in Pakistan."
-          icons={['package', 'truck', 'gift']}
-        />
+        <div className="section-head">
+          <Lift as="h2" id="shipping-title" lines={['Shipping &', 'delivery']} trigger="inview" />
+          <p>Everything is crocheted by hand once you order it, then delivered to your door anywhere in Pakistan.</p>
+        </div>
 
         <div className="shipping-grid">
           <article className="shipping-card">
-            <h2>How long will it take?</h2>
+            <h3>How long will it take?</h3>
             <p>
               Every piece is made one at a time, and only once you order it. That takes <strong>{MAKING_TIME}</strong>.
               As soon as it's ready, it's carefully packaged and handed to the courier.
@@ -48,7 +38,7 @@ export default function Shipping() {
           </article>
 
           <article className="shipping-card highlight">
-            <h2>Need it sooner?</h2>
+            <h3>Need it sooner?</h3>
             <p>Faster delivery is usually possible for an <strong>extra charge</strong>, since your piece jumps the queue.</p>
             <ul>
               <li>Write the date you need it by in the <strong>order notes</strong> at checkout, or</li>
@@ -58,7 +48,7 @@ export default function Shipping() {
           </article>
 
           <article className="shipping-card">
-            <h2>Where do you deliver?</h2>
+            <h3>Where do you deliver?</h3>
             <p>Anywhere in <strong>Pakistan</strong>, by courier from Islamabad. We don't ship internationally.</p>
             {deliveryPrice && (
               <p className="shipping-price">
@@ -71,7 +61,7 @@ export default function Shipping() {
           </article>
 
           <article className="shipping-card">
-            <h2>Paying</h2>
+            <h3>Paying</h3>
             <p>
               Pay by <strong>cash on delivery</strong>, <strong>Easypaisa</strong> or <strong>bank transfer</strong>.
               For Easypaisa and bank transfers, we start making your order once the payment is confirmed.
@@ -80,7 +70,5 @@ export default function Shipping() {
         </div>
       </div>
     </section>
-    <CustomCta title={['Need something', 'made just for you?']} text="Custom pieces follow the same timeline: about 2 weeks once you approve the quote." />
-    </>
   );
 }

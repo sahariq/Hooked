@@ -126,7 +126,7 @@ export default function ProductDetail() {
             <div className="product-band">
               <div className="product-band-row">
                 <span>Made</span>
-                <span>By hand, to order. Ready in about 2 weeks. <Link to="/shipping">Need it sooner?</Link></span>
+                <span>By hand, to order. Ready in about 2 weeks. <Link to="/about#shipping">Need it sooner?</Link></span>
               </div>
               {product.details?.some((d) => !/made to order/i.test(d)) && (
                 <div className="product-band-row">

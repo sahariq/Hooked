@@ -8,7 +8,7 @@ const LINKS = [
   { to: '/shop', label: 'Shop' },
   { to: '/custom', label: 'Custom orders' },
   { to: '/about', label: 'About' },
-  { to: '/shipping', label: 'Shipping' },
+  { to: '/about#shipping', label: 'Shipping', section: true },
 ];
 
 export default function Navbar() {
@@ -26,7 +26,9 @@ export default function Navbar() {
 
           <div className="navlinks">
             {LINKS.map((l) => (
-              <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive ? 'active' : undefined)}>{l.label}</NavLink>
+              l.section
+                ? <Link key={l.to} to={l.to}>{l.label}</Link>
+                : <NavLink key={l.to} to={l.to} className={({ isActive }) => (isActive ? 'active' : undefined)}>{l.label}</NavLink>
             ))}
           </div>
 

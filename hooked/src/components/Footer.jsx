@@ -52,7 +52,7 @@ export default function Footer() {
 
           <nav className="foot-col" aria-label="Help">
             <h4>Help</h4>
-            <Link to="/shipping">Shipping & delivery</Link>
+            <Link to="/about#shipping">Shipping & delivery</Link>
             <Link to="/custom">Custom orders</Link>
             <Link to="/about">About Hooked</Link>
             {SOCIAL.instagram.url && <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">Message us on Instagram</a>}
