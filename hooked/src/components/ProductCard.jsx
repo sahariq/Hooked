@@ -53,7 +53,7 @@ export default function ProductCard({ product }) {
           </svg>
         </button>
 
-        <span className="band-art"><ProductImage product={product} artSize="74%" /></span>
+        <span className="band-art"><ProductImage product={product} artSize="56%" /></span>
 
         {soldOut && <span className="band-note">Sold out</span>}
         {lowStock && <span className="band-note">Only {product.stock} left</span>}

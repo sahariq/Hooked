@@ -69,7 +69,7 @@ export default function ProductDetail() {
           <div className="product-visual">
             <div className={`product-skein yarn-twist${photos.length ? ' has-photo' : ''}`} style={{ '--tint': product.bg }}>
               {product.badge && <span className={`band-marker${product.badge === 'New' ? ' is-new' : ''}`}>{product.badge}</span>}
-              <ProductImage product={product} index={photo} artSize="70%" eager />
+              <ProductImage product={product} index={photo} artSize="50%" eager />
             </div>
             {photos.length > 1 && (
               <div className="product-thumbs" role="group" aria-label="Photos">

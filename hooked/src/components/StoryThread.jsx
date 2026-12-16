@@ -12,72 +12,8 @@ import './StoryThread.css';
   screen size (a big S-curve on desktop, a straight run down the side on phones).
 */
 
-const PLUM = '#3B1F33';
-const PINK = '#F48FB1';
-const PINK_D = '#C2537C';
-const BLUE = '#9CC6EE';
-const BLUE_D = '#4F86C6';
-const LIGHT_PINK = '#FBD3E1';
-
-// Small pictures for each chapter, in the shop's pink and blue
-const PICTURES = {
-  rain: (
-    <>
-      {[[30, 22], [58, 12], [86, 24], [44, 44], [76, 40]].map(([x, y]) => (
-        <path key={`${x}${y}`} d={`M${x} ${y} q-4 7 0 10 q4 -3 0 -10z`} fill={BLUE} stroke={BLUE_D} strokeWidth="1.5" />
-      ))}
-      {/* the hook */}
-      <path d="M60 104 V62 q0 -12 -9 -12 q-8 0 -8 8" fill="none" stroke={PLUM} strokeWidth="6" strokeLinecap="round" />
-      <rect x="52" y="78" width="16" height="24" rx="5" fill={PINK} stroke={PLUM} strokeWidth="3" />
-    </>
-  ),
-  coaster: (
-    <g transform="rotate(-8 60 64)">
-      <rect x="22" y="26" width="76" height="76" rx="9" fill={PINK} stroke={PLUM} strokeWidth="3.5" />
-      <rect x="33" y="37" width="54" height="54" rx="6" fill={BLUE} />
-      <rect x="44" y="48" width="32" height="32" rx="4" fill={LIGHT_PINK} />
-      <rect x="54" y="58" width="12" height="12" rx="2" fill={BLUE_D} />
-      {[[60, 31], [60, 97], [27, 64], [93, 64], [60, 42], [60, 86], [38, 64], [82, 64]].map(([x, y]) => (
-        <circle key={`${x}${y}`} cx={x} cy={y} r="2" fill={PLUM} opacity=".5" />
-      ))}
-    </g>
-  ),
-  keychain: (
-    <>
-      <circle cx="60" cy="22" r="11" fill="none" stroke="#D9A62E" strokeWidth="4.5" />
-      <path d="M60 33 V46" stroke="#D9A62E" strokeWidth="3" strokeDasharray="4 3" strokeLinecap="round" />
-      <path d="M60 104 C30 86 22 70 26 58 C30 46 48 44 60 56 C72 44 90 46 94 58 C98 70 90 86 60 104Z" fill={PINK} stroke={PLUM} strokeWidth="3.5" strokeLinejoin="round" />
-      <path d="M40 62 q6 -8 14 -4" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" opacity=".7" />
-    </>
-  ),
-  bunny: (
-    <>
-      <ellipse cx="46" cy="34" rx="9" ry="24" fill={LIGHT_PINK} stroke={PLUM} strokeWidth="3" transform="rotate(-10 46 34)" />
-      <ellipse cx="74" cy="34" rx="9" ry="24" fill={LIGHT_PINK} stroke={PLUM} strokeWidth="3" transform="rotate(10 74 34)" />
-      <ellipse cx="46" cy="36" rx="3.5" ry="15" fill={PINK} transform="rotate(-10 46 36)" />
-      <ellipse cx="74" cy="36" rx="3.5" ry="15" fill={PINK} transform="rotate(10 74 36)" />
-      <circle cx="60" cy="76" r="30" fill={BLUE} stroke={PLUM} strokeWidth="3.5" />
-      <circle cx="50" cy="72" r="4" fill={PLUM} /><circle cx="70" cy="72" r="4" fill={PLUM} />
-      <circle cx="51.5" cy="70.5" r="1.3" fill="#fff" /><circle cx="71.5" cy="70.5" r="1.3" fill="#fff" />
-      <ellipse cx="44" cy="82" rx="5" ry="3" fill={PINK} /><ellipse cx="76" cy="82" rx="5" ry="3" fill={PINK} />
-      <path d="M56 81 h8 l-4 4z" fill={PLUM} />
-    </>
-  ),
-  shop: (
-    <>
-      <rect x="22" y="48" width="76" height="56" rx="4" fill={LIGHT_PINK} stroke={PLUM} strokeWidth="3.5" />
-      {/* striped awning */}
-      <path d="M16 48 L24 26 H96 L104 48 Z" fill="#fff" stroke={PLUM} strokeWidth="3.5" strokeLinejoin="round" />
-      {[0, 1, 2, 3].map((i) => <path key={i} d={`M${30 + i * 18} 26 L${26 + i * 22} 48 H${37 + i * 22} L${39 + i * 18} 26Z`} fill={PINK} />)}
-      <path d="M16 48 q8 8 15 0 q7.5 8 15 0 q7.5 8 15 0 q7.5 8 15 0 q7.5 8 14 0 q7 8 14 0" fill="none" stroke={PLUM} strokeWidth="3" />
-      <rect x="66" y="66" width="20" height="38" rx="3" fill={BLUE} stroke={PLUM} strokeWidth="3" />
-      <circle cx="81" cy="86" r="2" fill={PLUM} />
-      <rect x="32" y="66" width="24" height="20" rx="3" fill="#fff" stroke={PLUM} strokeWidth="3" />
-      <path d="M44 66 V86 M32 76 H56" stroke={PLUM} strokeWidth="2" />
-      <path d="M58 16 q2 -6 6 0 q4 -6 6 0 q0 5 -6 9 q-6 -4 -6 -9z" fill={PINK_D} />
-    </>
-  ),
-};
+// One picture per chapter (Fluent Emoji, MIT - see public/illustrations/LICENSE.txt)
+const PICTURES = { rain: 'rain', coaster: 'coffee', keychain: 'key', bunny: 'teddy', shop: 'shop' };
 
 export default function StoryThread({ chapters }) {
   const wrapRef = useRef(null);
@@ -175,7 +111,7 @@ export default function StoryThread({ chapters }) {
             <div className="story-tile-spot">
               <div className="story-tile" ref={(el) => { tileRefs.current[i] = el; }} style={{ '--tilt': `${i % 2 ? 4 : -4}deg` }}>
                 <span className="story-tag">{c.when}</span>
-                <svg viewBox="0 0 120 120" aria-hidden="true">{PICTURES[c.picture]}</svg>
+                <img src={`/illustrations/${PICTURES[c.picture] || 'yarn'}.svg`} alt="" aria-hidden="true" draggable="false" />
               </div>
             </div>
             <div className="story-words">

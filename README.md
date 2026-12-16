@@ -69,7 +69,7 @@ npm run dev   # http://localhost:3000
 
 ### Product photos
 - Put photos in `hooked/public/images/products/` (square, about 1200px, WebP or JPG, ideally under 250 KB), then in **Admin → Products → Edit** list them in the Photos box, one per line, e.g. `/images/products/strawberry-keychain-1.webp`. The first is the main photo; the rest show as a gallery on the product page. `https://` links work too.
-- Until a product has a photo it shows its illustration (the "Illustration" dropdown).
+- Until a product has a photo it shows its illustration (the "Illustration" dropdown). Illustrations are Fluent Emoji by Microsoft (MIT licence), stored in `hooked/public/illustrations/` with the licence file.
 - The maker photo on the home and About pages is set at the top of `hooked/src/components/MakerSection.jsx`, and workspace photos at the top of `hooked/src/pages/About.jsx`.
 
 ### Look and feel

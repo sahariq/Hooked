@@ -108,7 +108,7 @@ export default function Home() {
                   {c.name ? (
                     <Link to={`/shop/${c.slug}`} className="cat">
                       <span className="cat-ball yarn-twist" style={{ '--tint': c.bg }}>
-                        <ProductArt icon={c.icon} size="68%" />
+                        <ProductArt icon={c.icon} size="52%" />
                       </span>
                       <span className="cat-name">{c.name}</span>
                       <span className="cat-blurb">{c.blurb}</span>

@@ -22,7 +22,7 @@ export default function MakerSection({ variant = 'home' }) {
           {MAKER_PHOTO ? (
             <img src={MAKER_PHOTO} alt={`${MAKER_NAME}, the maker behind Hooked`} width="600" height="600" loading="lazy" decoding="async" />
           ) : (
-            <div className="maker-placeholder"><ProductArt icon="yarn" size="64%" /></div>
+            <div className="maker-placeholder"><ProductArt icon="yarn" size="44%" /></div>
           )}
         </div>
 

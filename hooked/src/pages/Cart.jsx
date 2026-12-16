@@ -181,7 +181,7 @@ export default function Cart() {
             {items.map((item) => (
               <li className="cart-row" key={item.itemId}>
                 <Link to={`/product/${item.slug}`} className={`cart-thumb yarn-twist${item.images?.length ? ' has-photo' : ''}`} style={{ '--tint': item.bg }} tabIndex={-1} aria-hidden="true">
-                  <ProductImage product={item} artSize="70%" />
+                  <ProductImage product={item} artSize="58%" />
                 </Link>
                 <div className="cart-row-info">
                   <h2><Link to={`/product/${item.slug}`}>{item.name}</Link></h2>
