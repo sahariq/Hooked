@@ -273,7 +273,7 @@ export default function Home() {
               {[
                 { num: 1, title: 'Tell me your idea', desc: 'Photos, colors, size — the more detail, the better.' },
                 { num: 2, title: 'Get a quote & mockup', desc: "I'll confirm pricing and timeline within 2 days." },
-                { num: 3, title: 'It ships to your door', desc: 'Made to order in 2–3 weeks, carefully packaged.' }
+                { num: 3, title: 'It ships to your door', desc: 'Made to order in about 2 weeks, carefully packaged.' }
               ].map((step, index) => (
                 <motion.div 
                   key={index}
@@ -300,53 +300,6 @@ export default function Home() {
       {/* ===== ABOUT PREVIEW ===== */}
       <MakerSection />
 
-      {/* ===== NEWSLETTER ===== */}
-      <motion.section 
-        className="newsletter"
-        aria-labelledby="home-newsletter-title"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-        variants={fadeUp}
-      >
-        <div className="wrap">
-          <motion.div 
-            className="news-inner"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <Eyebrow style={{ color: 'var(--cherry-dark)' }}>stay in the loop</Eyebrow>
-            <h2 id="home-newsletter-title">be the first to know</h2>
-            <p>New drops, restocks, and the occasional yarn ramble — straight to your inbox.</p>
-            <motion.form 
-              className="news-form" 
-              onSubmit={(e) => { e.preventDefault(); /* TODO: POST to a /api/newsletter endpoint (or Mailchimp/Resend) before launch */ }}
-              whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.2 }}
-            >
-              <input
-                type="email"
-                name="email"
-                autoComplete="email"
-                aria-label="Email address"
-                placeholder="your email address"
-                required
-              />
-              <motion.button 
-                type="submit" 
-                className="btn btn-solid"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-              >
-                Join the List
-              </motion.button>
-            </motion.form>
-          </motion.div>
-        </div>
-      </motion.section>
     </motion.div>
     </MotionConfig>
   );

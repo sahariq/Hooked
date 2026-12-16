@@ -27,6 +27,7 @@ import AdminOrders from './pages/admin/AdminOrders';
 import AdminCustomOrders from './pages/admin/AdminCustomOrders';
 import AdminProducts from './pages/admin/AdminProducts';
 import AdminReviews from './pages/admin/AdminReviews';
+import Shipping from './pages/Shipping';
 
 function StorefrontLayout({ children }) {
   return (
@@ -57,6 +58,7 @@ export default function App() {
               <Route path="/order/:id" element={<StorefrontLayout><OrderConfirmation /></StorefrontLayout>} />
               <Route path="/custom" element={<StorefrontLayout><CustomOrders /></StorefrontLayout>} />
               <Route path="/about" element={<StorefrontLayout><About /></StorefrontLayout>} />
+              <Route path="/shipping" element={<StorefrontLayout><Shipping /></StorefrontLayout>} />
               <Route path="/login" element={<StorefrontLayout><Login /></StorefrontLayout>} />
               <Route path="/signup" element={<StorefrontLayout><Signup /></StorefrontLayout>} />
               <Route path="/account" element={<StorefrontLayout><Account /></StorefrontLayout>} />

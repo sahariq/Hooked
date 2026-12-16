@@ -37,7 +37,7 @@ export default function Footer() {
           <div className="foot-col">
             <h4>Help</h4>
             <a href="#">FAQs</a>
-            <a href="#">Shipping & Returns</a>
+            <Link to="/shipping">Shipping & Delivery</Link>
             <a href="#">Care Guide</a>
             <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">Contact (Instagram DM)</a>
           </div>

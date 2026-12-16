@@ -102,7 +102,7 @@ export default function ProductDetail() {
 
             <div className="assurances">
               <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16v4H4z"/><path d="M4 8l1.5 12h13L20 8"/></svg> Made to order by hand</div>
-              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Ships in 2–3 weeks</div>
+              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <Link to="/shipping">Ready in about 2 weeks</Link></div>
               <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h2l1.6 10.6A2 2 0 0 0 8.6 18h9.8a2 2 0 0 0 2-1.7L22 8H6"/></svg> Packaged with care</div>
             </div>
 

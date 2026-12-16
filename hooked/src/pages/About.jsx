@@ -62,8 +62,24 @@ const FAQ = [
   },
   {
     q: 'How long does an order take?',
-    a: 'Pieces are made to order, usually within 2–3 weeks, and carefully packaged before they head out.',
-    plain: 'Pieces are made to order, usually within 2–3 weeks, and carefully packaged before they head out.',
+    a: (
+      <>
+        Everything is made by hand to order, so it takes about 2 weeks to make, then it's carefully packaged and sent
+        out. See <Link to="/shipping">shipping & delivery</Link> for shipping costs.
+      </>
+    ),
+    plain: 'Everything is made by hand to order, so it takes about 2 weeks to make, then it is carefully packaged and sent out.',
+  },
+  {
+    q: 'Can I get it faster?',
+    a: (
+      <>
+        Usually, yes - faster delivery is available for an extra charge. Mention it in your order notes or message me on
+        Instagram before ordering, and I'll confirm the price before I start.
+      </>
+    ),
+    plain:
+      'Usually, yes - faster delivery is available for an extra charge. Mention it in your order notes or message on Instagram before ordering, and the price is confirmed before work starts.',
   },
   {
     q: 'Can I ask for something custom?',

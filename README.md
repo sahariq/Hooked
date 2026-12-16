@@ -70,6 +70,10 @@ npm run dev   # http://localhost:3000
 - Add, edit, hide or delete reviews in **Admin → Reviews**. There is no public "write a review" form, so nobody else can post one.
 - To load several at once, put them in a JSON file and run `npm run import:reviews -- reviews.json` from `hooked-backend/` (format at the top of `src/db/importReviews.js`). Re-running the same file skips reviews already there.
 
+### Shipping & Delivery page (`/shipping`)
+- Making time ("about 2 weeks") is set at the top of `hooked/src/pages/Shipping.jsx`. Shipping prices are read from the `countries` table, so the page always matches checkout.
+- Faster delivery costs extra and is arranged by hand: customers put their date in the order notes or message on Instagram, and you confirm the price.
+
 ### Social links
 - Set in `hooked/src/lib/social.js`. An icon only shows in the footer once its link is filled in.
 

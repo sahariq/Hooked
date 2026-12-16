@@ -11,7 +11,7 @@ const STEPS = [
   { n: '01', title: 'Tell me your idea', text: 'Share your color palette, roughly what size you’re picturing, and a link to any reference photos.' },
   { n: '02', title: 'Get a quote & timeline', text: 'I’ll reply within 2 business days with pricing and an estimated ship date.' },
   { n: '03', title: 'Approve & I get hooking', text: 'Once you approve the plan, your piece is made by hand, start to finish.' },
-  { n: '04', title: 'It ships to your door', text: 'Carefully packaged and shipped, usually within 2–3 weeks of approval.' },
+  { n: '04', title: 'It ships to your door', text: 'Made by hand in about 2 weeks from approval, then carefully packaged and shipped.' },
 ];
 
 // shown if the categories API is unreachable, so the form still works

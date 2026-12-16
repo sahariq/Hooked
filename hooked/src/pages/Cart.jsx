@@ -169,7 +169,11 @@ export default function Cart() {
                   ))}
                 </div>
 
-                <textarea name="notes" rows="2" placeholder="Order notes (optional)" />
+                <textarea name="notes" rows="2" placeholder="Order notes (optional) - need it by a certain date? Tell us here" />
+                <p className="guest-note">
+                  Everything is made by hand, so orders take about 2 weeks to make. Faster delivery is possible for an extra
+                  charge - <Link to="/shipping">see shipping & delivery</Link>.
+                </p>
                 {!isAuthed && <p className="guest-note">Checking out as guest - <Link to="/login">sign in</Link> to save this order to your account.</p>}
                 {error && <p className="checkout-error">{error}</p>}
                 <button type="submit" className="btn btn-solid btn-lg" disabled={submitting || !method}>
