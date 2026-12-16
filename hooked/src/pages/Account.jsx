@@ -3,8 +3,10 @@ import { Navigate, Link } from 'react-router-dom';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { api } from '../api/client';
-import { ScissorsIcon, StitchRow } from '../components/CrochetMotifs';
+import { ScissorsIcon } from '../components/CrochetMotifs';
+import { paymentLabel } from '../lib/payments';
 import './Account.css';
+import Lift from '../components/Lift';
 
 export default function Account() {
   const { customer, isAuthed, checking, logout } = useCustomerAuth();
@@ -54,10 +56,8 @@ export default function Account() {
     <section className="section account-page">
       <div className="wrap">
         <div className="section-head" style={{ textAlign: 'left', marginBottom: 20 }}>
-          <span className="mono">♡ your account ♡</span>
-          <h2>Hi, {customer.fullName.split(' ')[0]}</h2>
+          <Lift as="h1" lines={[`Hi, ${customer.fullName.split(' ')[0]}`]} />
         </div>
-        <StitchRow count={20} />
 
         <div className="account-tabs">
           <button className={tab === 'orders' ? 'active' : ''} onClick={() => setTab('orders')}>Order History</button>
@@ -66,12 +66,12 @@ export default function Account() {
         </div>
 
         {loading ? (
-          <p style={{ textAlign: 'center', color: '#7a7161', padding: '50px 0' }}>Loading…</p>
+          <p style={{ textAlign: 'center', color: 'var(--plum-2)', padding: '50px 0' }}>Loading…</p>
         ) : tab === 'orders' ? (
           orders.length === 0 ? (
             <div className="account-empty">
               <p>No orders yet.</p>
-              <Link to="/shop" className="btn btn-solid">Start Shopping →</Link>
+              <Link to="/shop" className="btn btn-solid">Start shopping</Link>
             </div>
           ) : (
             <div className="order-list">
@@ -79,11 +79,11 @@ export default function Account() {
                 <div className="order-row" key={o.id}>
                   <div>
                     <h3>{o.orderNumber}</h3>
-                    <p className="order-date">{new Date(o.createdAt).toLocaleDateString()} · {o.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Card'}</p>
+                    <p className="order-date">{new Date(o.createdAt).toLocaleDateString()} · {paymentLabel(o.paymentMethod)}</p>
                   </div>
                   <span className={`pill-status ${o.status}`}>{o.status.replace('_', ' ')}</span>
-                  <span className="order-total">{o.displayCurrency} {Number(o.displayTotal ?? o.total).toFixed(2)}</span>
-                  <Link to={`/order/${o.id}`} className="order-view">View →</Link>
+                  <span className="order-total">{formatPrice(o.total)}</span>
+                  <Link to={`/order/${o.id}`} className="order-view">View order</Link>
                 </div>
               ))}
             </div>

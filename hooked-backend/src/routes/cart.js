@@ -10,7 +10,7 @@ const MAX_LINES = 50;      // distinct lines per cart
 async function getCartPayload(cartId) {
   const { rows } = await pool.query(
     `SELECT ci.id AS item_id, ci.color, ci.qty,
-            p.id AS product_id, p.slug, p.name, p.price_cents, p.bg, p.icon
+            p.id AS product_id, p.slug, p.name, p.price_cents, p.bg, p.icon, p.images
      FROM cart_items ci
      JOIN products p ON p.id = ci.product_id
      WHERE ci.cart_id = $1
@@ -28,6 +28,7 @@ async function getCartPayload(cartId) {
     price: money(r.price_cents),
     bg: r.bg,
     icon: r.icon,
+    images: r.images || [],
     color: r.color || null,
     qty: r.qty,
   }));

@@ -54,13 +54,15 @@ router.get('/me', requireAdmin, (req, res) => {
 
 // GET /api/admin/dashboard
 router.get('/dashboard', requireAdmin, asyncHandler(async (req, res) => {
-  const [orders, pendingOrders, customOrders, products, revenue] = await Promise.all([
+  const [orders, pendingOrders, customOrders, products, revenue, paymentsToCheck] = await Promise.all([
     pool.query('SELECT COUNT(*) FROM orders'),
     pool.query(`SELECT COUNT(*) FROM orders WHERE status IN ('pending','paid','in_progress')`),
     pool.query(`SELECT COUNT(*) FROM custom_orders WHERE status = 'new'`),
     pool.query('SELECT COUNT(*) FROM products WHERE is_active = TRUE'),
     // Only count orders that were actually paid/fulfilled. The old query counted 'pending' (unpaid) orders as revenue.
     pool.query(`SELECT COALESCE(SUM(total_cents),0) AS total FROM orders WHERE status IN ('paid','in_progress','shipped','completed')`),
+    // customers who entered an Easypaisa / bank transaction ID that you haven't checked yet
+    pool.query(`SELECT COUNT(*) FROM orders WHERE payment_claimed_at IS NOT NULL AND payment_status = 'unpaid' AND status = 'pending'`),
   ]);
 
   res.json({
@@ -69,6 +71,7 @@ router.get('/dashboard', requireAdmin, asyncHandler(async (req, res) => {
     newCustomRequests: Number(customOrders.rows[0].count),
     activeProducts: Number(products.rows[0].count),
     lifetimeRevenue: Number((Number(revenue.rows[0].total) / 100).toFixed(2)),
+    paymentsToCheck: Number(paymentsToCheck.rows[0].count),
   });
 }));
 

@@ -6,10 +6,12 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon src/index.js",
-    "start": "node src/index.js",
+    "start": "node src/db/migrate.js && node src/index.js",
     "migrate": "node src/db/migrate.js",
     "seed": "node src/db/seed.js",
-    "seed:currency": "node src/db/seedCurrency.js"
+    "seed:currency": "node src/db/seedCurrency.js",
+    "import:reviews": "node src/db/importReviews.js",
+    "email:test": "node src/db/emailTest.js"
   },
   "license": "ISC",
   "dependencies": {
@@ -22,6 +24,7 @@
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.11.0",
+    "nodemailer": "^6.9.16",
     "pg": "^8.22.0",
     "uuid": "^14.0.1"
   },

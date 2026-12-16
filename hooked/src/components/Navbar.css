@@ -1,47 +1,50 @@
+.site-header{ position:sticky; top:0; z-index:50; }
+
 .topbar{
-  background:var(--cherry); color:#fff; text-align:center;
-  padding:9px 12px; font-family:'DM Mono',monospace; font-size:12.5px; letter-spacing:0.04em;
-  display:flex; align-items:center; justify-content:center; gap:8px;
-}
-.currency-pill{
-  background:var(--cream-2); border:1px solid var(--line); border-radius:20px; padding:6px 12px;
-  font-family:'DM Mono',monospace; font-size:11px; color:var(--ink); cursor:pointer;
-}
-.currency-pill:hover{ border-color:var(--cherry); }
-.nav{ background:var(--cream); position:sticky; top:0; z-index:50; border-bottom:1px solid var(--line); }
-.navwrap{
-  display:flex; align-items:center; justify-content:space-between;
-  padding:18px 32px;
-}
-.logo {
-  display: flex;
-  align-items: center;
-  flex-shrink: 0;
-  text-decoration: none;
+  background:var(--plum); color:#F6E7EF; text-align:center; font-size:13.5px; font-weight:600;
+  padding:8px 16px; line-height:1.4;
 }
 
-.logo img {
-  height: 42px;
-  width: auto;
-  object-fit: contain;
-  display: block;
+.nav{ background:rgba(255,247,249,.94); backdrop-filter:saturate(1.4) blur(10px); border-bottom:2.5px solid var(--plum); }
+.navwrap{ display:flex; align-items:center; justify-content:space-between; gap:24px; height:76px; }
+
+.logo img{ height:40px; width:auto; }
+
+.navlinks{ display:flex; gap:6px; }
+.navlinks a{
+  font-weight:700; font-size:15.5px; padding:8px 14px; border-radius:999px; border:2px solid transparent;
+  transition:background .15s ease, border-color .15s ease;
 }
-.navlinks{ display:flex; gap:34px; font-size:14.5px; font-weight:500; }
-.navlinks a{ position:relative; padding-bottom:4px; color:var(--ink); }
-.navlinks a::after{
-  content:""; position:absolute; left:0; bottom:0; height:2px; width:0%;
-  background:var(--cherry); transition:width .25s ease;
+.navlinks a:hover{ background:var(--tint-pink); }
+.navlinks a.active{ border-color:var(--plum); background:var(--card); }
+
+.navicons{ display:flex; gap:10px; align-items:center; }
+
+
+.nav-icon, .nav-basket{
+  position:relative; width:44px; height:44px; display:grid; place-items:center; border-radius:50%;
 }
-.navlinks a:hover::after, .navlinks a.active::after{ width:100%; }
-.navicons{ display:flex; gap:20px; align-items:center; }
-.navicons a{ color:var(--ink); display:flex; }
-.cart-link{ position:relative; }
-.cart-badge{
-  background:var(--cherry); color:var(--cream); font-family:'DM Mono',monospace;
-  font-size:10px; border-radius:50%; width:16px; height:16px; display:inline-flex;
-  align-items:center; justify-content:center; position:absolute; top:-9px; right:-10px;
+.nav-icon:hover, .nav-basket:hover{ background:var(--tint-pink); }
+.nav-icon svg{ width:23px; height:23px; fill:none; stroke:var(--plum); stroke-width:2.2; stroke-linecap:round; }
+.nav-basket svg{ width:32px; height:32px; fill:var(--card); stroke:var(--plum); stroke-width:2; stroke-linejoin:round; }
+.nav-basket .nav-yarn{ fill:var(--bubblegum); }
+.nav-basket .nav-yarn-2{ fill:var(--butter); }
+.nav-basket .nav-weave{ fill:none; stroke-dasharray:2 2.4; stroke-width:1.6; }
+.nav-count{
+  position:absolute; top:0; right:-2px; min-width:21px; height:21px; padding:0 5px; border-radius:999px;
+  background:var(--bubblegum); color:var(--plum); border:2px solid var(--plum); font-size:11.5px; font-weight:800;
+  display:grid; place-items:center; line-height:1;
 }
 
-@media(max-width:980px){
-  .navlinks{ display:none; }
+@media(max-width:900px){
+  /* on small screens the header scrolls away instead of taking a third of the screen */
+  .site-header{ position:static; }
+  .navwrap{ flex-wrap:wrap; height:auto; padding-top:10px; padding-bottom:6px; row-gap:4px; gap:8px; }
+  .logo img{ height:30px; }
+  .navicons{ gap:2px; }
+  .nav-icon, .nav-basket{ width:40px; height:40px; }
+  .navlinks{ order:3; width:100%; overflow-x:auto; margin:0 -8px; padding-bottom:2px; scrollbar-width:none; gap:0; }
+  .navlinks::-webkit-scrollbar{ display:none; }
+  .navlinks a{ white-space:nowrap; font-size:14.5px; padding:6px 9px; }
+  .topbar{ font-size:12.5px; padding:6px 12px; }
 }

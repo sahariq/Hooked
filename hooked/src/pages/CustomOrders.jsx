@@ -1,32 +1,30 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, MotionConfig } from 'framer-motion';
 import { api } from '../api/client';
-import yarnIcon from '../assets/yarn.png';
+import { SOCIAL } from '../lib/social';
+import Lift from '../components/Lift';
+import useSeo from '../hooks/useSeo';
 import './CustomOrders.css';
 
 const MAX_MESSAGE = 4000; // backend accepts up to 5000 incl. the reference link we append
 
-const STEPS = [
-  { n: '01', title: 'Tell me your idea', text: 'Share your color palette, roughly what size you’re picturing, and a link to any reference photos.' },
-  { n: '02', title: 'Get a quote & timeline', text: 'I’ll reply within 2 business days with pricing and an estimated ship date.' },
-  { n: '03', title: 'Approve & I get hooking', text: 'Once you approve the plan, your piece is made by hand, start to finish.' },
-  { n: '04', title: 'It ships to your door', text: 'Carefully packaged and shipped, usually within 2–3 weeks of approval.' },
+// A real sequence, so it's numbered, counted in rounds like a pattern.
+const ROUNDS = [
+  { title: 'Tell me your idea', text: 'Colours, roughly what size, who it’s for, and a link to any reference photos.' },
+  { title: 'Get a quote', text: 'I reply within 2 business days with a price and an estimated ship date.' },
+  { title: 'Approve, and I start', text: 'Nothing is made, and nothing is paid, until you say yes.' },
+  { title: 'It comes to you', text: 'Made by hand in about 2 weeks from approval, then packaged and posted.' },
 ];
+const YARN = ['var(--bubblegum)', 'var(--butter)', 'var(--cornflower)', 'var(--spearmint)', 'var(--plum)'];
 
 // shown if the categories API is unreachable, so the form still works
 const FALLBACK_CATEGORIES = [
-  { slug: 'keychains', name: 'Keychain', bg: '#F6D9E4' },
-  { slug: 'coasters', name: 'Coaster set', bg: '#DCE8D6' },
-  { slug: 'amigurumi', name: 'Amigurumi character', bg: '#F7E2A8' },
-  { slug: 'toys', name: 'Toy / softie', bg: '#CFE3F5' },
+  { slug: 'keychains', name: 'Keychain' },
+  { slug: 'coasters', name: 'Coaster set' },
+  { slug: 'amigurumi', name: 'Amigurumi character' },
+  { slug: 'toys', name: 'Toy or softie' },
 ];
-const OTHER = { slug: 'other', name: 'Something else', bg: '#EFE8DF' };
-
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.55, ease: 'easeOut' } },
-};
+const OTHER = { slug: 'other', name: 'Something else' };
 
 export default function CustomOrders() {
   const [sent, setSent] = useState(false);
@@ -35,18 +33,18 @@ export default function CustomOrders() {
   const [message, setMessage] = useState('');
   const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
 
+  useSeo({
+    title: 'Custom Orders · Hooked',
+    description: 'Get a crochet piece made just for you: pets, matching sets, your colours. Quote within 2 business days, nothing to pay until you approve.',
+    path: '/custom',
+  });
+
   useEffect(() => {
     let cancelled = false;
     api.getCategories()
       .then((cats) => { if (!cancelled && cats.length) setCategories(cats); })
       .catch(() => { /* keep the fallback list */ });
     return () => { cancelled = true; };
-  }, []);
-
-  useEffect(() => {
-    const previous = document.title;
-    document.title = 'Custom Orders · Hooked';
-    return () => { document.title = previous; };
   }, []);
 
   async function handleSubmit(e) {
@@ -71,7 +69,7 @@ export default function CustomOrders() {
       });
       setSent(true);
     } catch (err) {
-      setError(err.message || 'Something went wrong sending your request. Please try again.');
+      setError(err.message || "Your request didn't send. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
@@ -84,163 +82,116 @@ export default function CustomOrders() {
   }
 
   return (
-    <MotionConfig reducedMotion="user">
-      {/* ───────── hero banner ───────── */}
-      <section className="section co-hero">
-        <div className="wrap">
-          <motion.div
-            className="co-banner"
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease: 'easeOut' }}
-          >
-
-            <div className="co-sticker" aria-hidden="true">
-              <span>reply in</span>
-              <strong>2</strong>
-              <span>business days</span>
-            </div>
-
-            <span className="mono">♡ custom orders </span>
-            <h1>let&rsquo;s design something<br /><span className="accent">just for you.</span></h1>
-            <p>
-              From a keychain of your pet to a whole matching set for a wedding party &mdash; if you can describe it,
-              there&rsquo;s a good chance it can be hooked.
+    <>
+      <section className="section co-head" data-no-reveal>
+        <div className="wrap co-head-grid">
+          <div>
+            <Lift as="h1" lines={['Something made', 'just for you.']} />
+            <p className="co-lede">
+              A keychain of your pet, a whole matching set for a wedding party, coasters in your kitchen's colours.
+              If you can describe it, it can probably be crocheted.
             </p>
-            <a href="#request" className="btn btn-solid">Start your request ↓</a>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ───────── how it works ───────── */}
-      <section className="section co-steps-section">
-        <div className="wrap">
-          <motion.ol
-            className="co-steps"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.2 }}
-            variants={{ visible: { transition: { staggerChildren: 0.12 } } }}
-          >
-            {STEPS.map((s) => (
-              <motion.li key={s.n} className="co-step" variants={fadeUp}>
-                <span className="co-step-num">{s.n}</span>
-                <h3>{s.title}</h3>
-                <p>{s.text}</p>
-              </motion.li>
-            ))}
-          </motion.ol>
-        </div>
-      </section>
-
-      {/* ───────── request form ───────── */}
-      <section className="section co-form-section" id="request">
-        <div className="wrap">
-          <div className="co-layout">
-            <motion.div
-              className="co-side"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.2 }}
-              variants={fadeUp}
-            >
-              <span className="mono" style={{ color: 'var(--cherry-dark)' }}>♡ request a quote ♡</span>
-              <h2>start your order</h2>
-              <p>Fill this out and I&rsquo;ll get back to you with a quote &mdash; no payment needed yet.</p>
-
-              <div className="co-note">
-                <span className="mono">good to know</span>
-                <ul>
-                  {/* ⚠ confirm these before launch: the site otherwise shows prices in Rs */}
-          
-                  <li>Rush orders may be available for an added fee</li>
-                  <li>I&rsquo;ll always confirm pricing before starting your piece</li>
-                </ul>
-              </div>
-            </motion.div>
-
-            <motion.div
-              className="co-card"
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, amount: 0.1 }}
-              variants={fadeUp}
-            >
-              <span className="co-card-tape" aria-hidden="true" />
-
-              {sent ? (
-                <div className="co-success" role="status">
-                  <span className="co-hearts" aria-hidden="true">
-                    <i>♡</i><i>♡</i><i>♡</i><i>♡</i><i>♡</i>
-                  </span>
-                  <img className="co-success-yarn" src={yarnIcon} alt="" aria-hidden="true" />
-                  <h3>Got it!</h3>
-                  <p>Thanks for reaching out &mdash; I&rsquo;ll email you a quote within 2 business days.</p>
-                  <p className="co-success-sub">Keep an eye on your inbox (and your spam folder, just in case).</p>
-                  <div className="co-actions">
-                    <Link to="/shop" className="btn btn-solid">Browse the shop</Link>
-                    <button type="button" className="btn" onClick={startOver}>Send another request</button>
-                  </div>
+            <a href="#request" className="btn btn-solid btn-lg">Describe your idea</a>
+          </div>
+          <ol className="co-rounds">
+            {ROUNDS.map((r, i) => (
+              <li key={r.title} style={{ '--yarn': YARN[i] }}>
+                <span className="co-rnd" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h2>{r.title}</h2>
+                  <p>{r.text}</p>
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit}>
-                  <div className="co-row">
-                    <label>
-                      <span>Your name</span>
-                      <input type="text" name="name" required maxLength={100} autoComplete="name" placeholder="Jane Doe" />
-                    </label>
-                    <label>
-                      <span>Email</span>
-                      <input type="email" name="email" required maxLength={254} autoComplete="email" placeholder="you@email.com" />
-                    </label>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section className="section co-form-section" id="request" aria-labelledby="co-form-title">
+        <div className="wrap co-layout">
+          <div className="co-side">
+            <h2 id="co-form-title">Your request</h2>
+            <p>Fill this in and you'll get a quote by email. There's nothing to pay yet.</p>
+            <ul className="co-facts">
+              <li>Reply within 2 business days</li>
+              <li>Price confirmed before anything is made</li>
+              <li>Need it by a date? Say so in your message; faster delivery costs extra</li>
+            </ul>
+            {SOCIAL.instagram.url && (
+              <p className="co-insta">
+                Prefer to chat? <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">Message @{SOCIAL.instagram.handle} on Instagram</a>.
+              </p>
+            )}
+          </div>
+
+          <div className="co-card">
+            {sent ? (
+              <div className="co-success" role="status">
+                <h3>Request sent</h3>
+                <p>Thank you! You'll get a quote by email within 2 business days. If it doesn't arrive, check your spam folder.</p>
+                <div className="co-actions">
+                  <Link to="/shop" className="btn btn-solid">Browse the shop</Link>
+                  <button type="button" className="btn" onClick={startOver}>Send another request</button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit}>
+                <div className="co-row">
+                  <label>
+                    <span>Your name</span>
+                    <input type="text" name="name" required maxLength={100} autoComplete="name" />
+                  </label>
+                  <label>
+                    <span>Email</span>
+                    <input type="email" name="email" required maxLength={254} autoComplete="email" />
+                  </label>
+                </div>
+
+                <fieldset className="co-field">
+                  <legend>What are you picturing?</legend>
+                  <div className="co-tags">
+                    {[...categories, OTHER].map((c, i) => (
+                      <label key={c.slug} className="co-tag">
+                        <input type="radio" name="category" value={c.slug} required />
+                        <span><i style={{ background: YARN[i % YARN.length] }} aria-hidden="true" />{c.name}</span>
+                      </label>
+                    ))}
                   </div>
+                </fieldset>
 
-                  <fieldset className="co-field">
-                    <legend>What are you picturing?</legend>
-                    <div className="co-tags">
-                      {[...categories, OTHER].map((c) => (
-                        <label key={c.slug} className="co-tag" style={{ '--c': c.bg }}>
-                          <input type="radio" name="category" value={c.slug} required />
-                          <span>{c.name}</span>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
+                <label>
+                  <span>Tell me about it</span>
+                  <textarea
+                    name="message"
+                    rows="6"
+                    required
+                    maxLength={MAX_MESSAGE}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Colours, size, who it’s for, and when you need it"
+                  />
+                  <small className="co-count">{message.length} / {MAX_MESSAGE}</small>
+                </label>
 
-                  <label>
-                    <span>Tell me more</span>
-                    <textarea
-                      name="message"
-                      rows="5"
-                      required
-                      maxLength={MAX_MESSAGE}
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Colors, size, deadline, who it’s for — anything helps!"
-                    />
-                    <small className="co-count">{message.length} / {MAX_MESSAGE}</small>
-                  </label>
+                <label>
+                  <span>Reference link <em>(optional)</em></span>
+                  <input type="url" name="reference" maxLength={300} placeholder="https://" />
+                  <small className="co-hint">A Pinterest board, Instagram post or Google Drive folder. You can also send photos when you reply to the quote.</small>
+                </label>
 
-                  <label>
-                    <span>Reference link <em>(optional)</em></span>
-                    <input type="url" name="reference" maxLength={300} placeholder="Pinterest, Instagram, Google Drive…" />
-                    <small className="co-hint">Got photos? Share a link, or just reply to my quote email with them.</small>
-                  </label>
+                {/* honeypot: hidden from people, irresistible to spam bots */}
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="co-hp" />
 
-                  {/* honeypot: hidden from people, irresistible to spam bots */}
-                  <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="co-hp" />
+                {error && <p className="co-error" role="alert">{error}</p>}
 
-                  {error && <p className="checkout-error" role="alert">{error}</p>}
-
-                  <button type="submit" className="btn btn-cherry btn-lg" disabled={submitting}>
-                    {submitting ? 'Sending…' : 'Send Request →'}
-                  </button>
-                </form>
-              )}
-            </motion.div>
+                <button type="submit" className="btn btn-solid btn-lg co-submit" disabled={submitting}>
+                  {submitting ? 'Sending…' : 'Send request'}
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </section>
-    </MotionConfig>
+    </>
   );
 }

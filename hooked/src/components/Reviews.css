@@ -1,0 +1,22 @@
+.review-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:22px; }
+
+/* each review on a little tag, like the ones tied to handmade gifts */
+.review-card{
+  margin:0; background:var(--card); border:2.5px solid var(--plum); border-radius:18px; padding:22px 22px 18px;
+  display:flex; flex-direction:column; gap:12px; box-shadow:0 5px 0 var(--plum);
+}
+.review-card .stars{ color:var(--bubblegum); letter-spacing:2px; font-size:18px; }
+.review-card blockquote{ margin:0; font-size:16.5px; line-height:1.6; white-space:pre-line; }
+.review-card figcaption{ display:flex; flex-direction:column; gap:2px; margin-top:auto; padding-top:10px; border-top:2px dashed var(--rule); }
+.review-card figcaption strong{ font-size:15px; }
+.review-card figcaption span{ font-size:13.5px; color:var(--plum-2); }
+
+.reviews-summary{ display:flex; align-items:center; gap:12px; margin-bottom:26px; color:var(--plum-2); font-size:16px; font-weight:600; }
+.reviews-summary .stars{ color:var(--bubblegum); letter-spacing:2px; font-size:20px; }
+.reviews-summary strong{ color:var(--plum); font-size:34px; font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; }
+
+.kind-words{ padding-bottom:40px; }
+.kind-words .insta-link{
+  display:inline-block; margin-top:30px; color:var(--bubblegum-d); font-weight:800; font-size:16px;
+  text-decoration:underline; text-underline-offset:4px;
+}

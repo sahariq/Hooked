@@ -1,0 +1,29 @@
+.granny{
+  display:block; width:100%; aspect-ratio:1; padding:0; border:0; background:none; cursor:pointer;
+  border-radius:var(--radius-m);
+}
+.granny svg{ width:100%; height:100%; overflow:visible; display:block; }
+
+.granny-grid line{ stroke:var(--rule); stroke-width:.35; }
+.granny-ring{ fill:none; stroke:var(--plum); stroke-width:1.2; }
+
+.granny-st line{ stroke-linecap:round; fill:none; }
+
+/* each stitch is "worked": the stem is drawn from the round below outwards, then its top bar appears */
+.st-stem{ stroke-dasharray:1; stroke-dashoffset:1; animation:st-draw .2s ease-out forwards; animation-delay:var(--d); }
+.st-top{ opacity:0; animation:st-pop .15s ease-out forwards; animation-delay:calc(var(--d) + 140ms); }
+
+.granny-tail{
+  fill:none; stroke:var(--plum); stroke-width:3.4; stroke-linecap:round;
+  stroke-dasharray:1; stroke-dashoffset:1; animation:st-draw .6s ease-in-out forwards; animation-delay:var(--d);
+}
+
+@keyframes st-draw{ to{ stroke-dashoffset:0; } }
+@keyframes st-pop{ to{ opacity:1; } }
+
+.granny:hover .granny-grid line{ stroke:#E2C3D0; }
+
+@media (prefers-reduced-motion: reduce){
+  .st-stem, .granny-tail{ stroke-dashoffset:0; }
+  .st-top{ opacity:1; }
+}

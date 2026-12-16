@@ -1,12 +1,19 @@
 import { Link } from 'react-router-dom';
+import PageHero from '../components/PageHero';
 
 export default function NotFound() {
   return (
-    <section className="section" style={{ textAlign: 'center', padding: '120px 0' }}>
-      <span className="mono" style={{ color: 'var(--cherry-dark)' }}>♡ 404 ♡</span>
-      <h1 style={{ fontSize: 42, margin: '14px 0' }}>this stitch dropped.</h1>
-      <p style={{ color: '#5b5344', marginBottom: 26 }}>We couldn't find the page you're looking for.</p>
-      <Link to="/" className="btn btn-solid">Back to Home →</Link>
+    <section className="section">
+      <div className="wrap" style={{ paddingTop: 24 }}>
+        <PageHero
+          title={['This stitch', 'got dropped.']}
+          lede="There's no page at this address. It may have moved, or the link has a typo."
+          icons={['scissors', 'thread', 'needle']}
+        >
+          <Link to="/shop" className="btn btn-solid btn-lg">Go to the shop</Link>
+          <Link to="/" className="btn btn-lg">Home page</Link>
+        </PageHero>
+      </div>
     </section>
   );
 }

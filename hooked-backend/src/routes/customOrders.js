@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { pool } from '../db/pool.js';
 import { asyncHandler, isEmail, isStr, parsePaging } from '../utils.js';
 import { requireAdmin } from '../middleware/auth.js';
-import { sendCustomOrderAckEmail } from '../services/email.js';
+import { sendCustomOrderAckEmail, notifyAdminCustomRequest } from '../services/email.js';
 
 const router = Router();
 
@@ -29,6 +29,7 @@ router.post('/', asyncHandler(async (req, res) => {
     [b.name.trim(), email, b.category?.trim() || null, b.message.trim()]
   );
   sendCustomOrderAckEmail(rows[0]).catch((err) => console.error('Failed to send custom order ack email', err));
+  notifyAdminCustomRequest(rows[0]).catch((err) => console.error('Failed to notify admin of custom request', err));
 
   // Don't echo the whole DB row (internal status, etc.) back to an anonymous caller
   res.status(201).json({ ok: true, id: rows[0].id });

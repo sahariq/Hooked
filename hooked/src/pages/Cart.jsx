@@ -1,34 +1,120 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import ProductArt from '../components/ProductArt';
-import { StitchRow } from '../components/CrochetMotifs';
+import ProductImage from '../components/ProductImage';
+import Lift from '../components/Lift';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { api } from '../api/client';
+import { methodsForCountry } from '../lib/payments';
 import './Cart.css';
+
+// ---------- checkout validation ----------
+// Messages say what to do, in plain words. They show under the field, which also turns red.
+const EMAIL_RE = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[^\s@<>()"',;:]+$/;
+const RULES = {
+  name: (v) => (!v.trim() ? 'Enter your full name' : v.trim().length > 100 ? 'Keep your name under 100 characters' : null),
+  email: (v) => (!v.trim() ? 'Enter your email, so we can send your order details'
+    : !EMAIL_RE.test(v.trim()) ? 'Enter an email like name@example.com' : null),
+  phone: (v) => {
+    const digits = v.replace(/\D/g, '');
+    if (!v.trim()) return 'Enter a phone number, so the courier can reach you';
+    if (digits.length < 10 || digits.length > 13) return 'Enter a phone number like 0300 1234567';
+    return null;
+  },
+  line1: (v) => (!v.trim() ? 'Enter your street address' : null),
+  city: (v) => (!v.trim() ? 'Enter your city' : null),
+};
+const FIELD_ORDER = ['name', 'email', 'phone', 'line1', 'city'];
+
+// Server messages that belong to a specific field
+function fieldForServerError(message = '') {
+  if (/email/i.test(message)) return 'email';
+  if (/customerName|name is required/i.test(message)) return 'name';
+  if (/street address|city/i.test(message)) return 'line1';
+  return null;
+}
+
+function Field({ name, label, optional = false, as: Tag = 'input', error, onValidate, className = '', ...props }) {
+  const id = `co-${name}`;
+  const errorId = `${id}-error`;
+  return (
+    <div className={`field${error ? ' has-error' : ''} ${className}`}>
+      <label htmlFor={id}>{label}{optional && <em> (optional)</em>}</label>
+      <Tag
+        id={id}
+        name={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+        onBlur={(e) => onValidate?.(name, e.target.value, 'blur')}
+        onChange={(e) => onValidate?.(name, e.target.value, 'change')}
+        {...props}
+      />
+      {error && <span className="field-error" id={errorId}>{error}</span>}
+    </div>
+  );
+}
 
 export default function Cart() {
   const { cartId, items, loading, removeItem, updateQty, subtotal, clearLocalCart } = useCart();
-  const { countries, countryCode: defaultCountry, currencyCode: defaultCurrency, convert, currency } = useCurrency();
+  const { country, formatPrice } = useCurrency();
   const { isAuthed } = useCustomerAuth();
   const navigate = useNavigate();
 
   const [checkingOut, setCheckingOut] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
-  const [selectedCountry, setSelectedCountry] = useState(defaultCountry || 'PK');
-  const [paymentMethod, setPaymentMethod] = useState('card');
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [paymentMethod, setPaymentMethod] = useState(null);
+  const [manualMethods, setManualMethods] = useState([]);
 
-  const country = countries.find((c) => c.code === selectedCountry);
+  useEffect(() => {
+    api.getPaymentMethods().then(setManualMethods).catch(() => setManualMethods([]));
+  }, []);
+
+  const availableMethods = methodsForCountry(country, manualMethods);
+  // keep the shopper's choice if it's still offered for this country, otherwise fall back to the first option
+  const method = availableMethods.some((m) => m.id === paymentMethod) ? paymentMethod : availableMethods[0]?.id;
   const shippingPkr = country?.shippingFlat ?? 0;
   const totalPkr = subtotal + shippingPkr;
 
+  // Check a field when the shopper leaves it, and re-check while they fix it so the red clears straight away
+  function validateField(name, value, why) {
+    const rule = RULES[name];
+    if (!rule) return;
+    if (why === 'change' && !touched[name] && !fieldErrors[name]) return;
+    if (why === 'blur') setTouched((t) => ({ ...t, [name]: true }));
+    const message = rule(value);
+    setFieldErrors((prev) => {
+      if ((prev[name] || null) === message) return prev;
+      const next = { ...prev };
+      if (message) next[name] = message; else delete next[name];
+      return next;
+    });
+  }
+
   async function handleCheckout(e) {
     e.preventDefault();
-    setSubmitting(true);
     setError(null);
-    const form = new FormData(e.target);
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
+
+    const found = {};
+    for (const name of FIELD_ORDER) {
+      const message = RULES[name](String(form.get(name) || ''));
+      if (message) found[name] = message;
+    }
+    setFieldErrors(found);
+    setTouched(Object.fromEntries(FIELD_ORDER.map((n) => [n, true])));
+    const problems = FIELD_ORDER.filter((n) => found[n]);
+    if (problems.length) {
+      setError(problems.length === 1 ? 'One field needs fixing before you can place your order.' : `${problems.length} fields need fixing before you can place your order.`);
+      formEl.elements.namedItem(problems[0])?.focus();
+      return;
+    }
+
+    setSubmitting(true);
     try {
       const order = await api.createOrder({
         cartId,
@@ -39,16 +125,26 @@ export default function Cart() {
           city: form.get('city'),
           state: form.get('state'),
           zip: form.get('zip'),
+          phone: form.get('phone'),
+          country: country?.code || 'PK',
         },
-        countryCode: selectedCountry,
-        currencyCode: defaultCurrency || country?.defaultCurrency || 'PKR',
-        paymentMethod,
+        countryCode: country?.code || 'PK',
+        currencyCode: 'PKR',
+        paymentMethod: method,
         notes: form.get('notes') || undefined,
       });
       clearLocalCart();
-      navigate(`/order/${order.id}`);
+      // the view token lets a guest see their order and report their payment
+      navigate(`/order/${order.id}?token=${encodeURIComponent(order.viewToken)}`);
     } catch (err) {
-      setError(err.message || 'Something went wrong placing your order.');
+      const field = fieldForServerError(err.message);
+      if (field) {
+        setFieldErrors((prev) => ({ ...prev, [field]: RULES[field](String(form.get(field) || '')) || err.message }));
+        formEl.elements.namedItem(field)?.focus();
+        setError('One field needs fixing before you can place your order.');
+      } else {
+        setError(err.message || "Your order didn't go through. Check your connection and try again.");
+      }
     } finally {
       setSubmitting(false);
     }
@@ -57,7 +153,7 @@ export default function Cart() {
   if (loading) {
     return (
       <section className="section cart-page">
-        <div className="wrap"><p style={{ textAlign: 'center', color: '#7a7161', padding: '60px 0' }}>Loading your cart…</p></div>
+        <div className="wrap"><p style={{ textAlign: 'center', color: 'var(--plum-2)', padding: '60px 0' }}>Loading your cart…</p></div>
       </section>
     );
   }
@@ -67,12 +163,9 @@ export default function Cart() {
       <section className="section cart-page">
         <div className="wrap">
           <div className="empty-cart">
-            <div className="empty-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="1.5"><path d="M3 6h2l1.6 10.6A2 2 0 0 0 8.6 18h9.8a2 2 0 0 0 2-1.7L22 8H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
-            </div>
-            <h2>Your cart is empty</h2>
-            <p>Nothing here yet - let's find you something handmade.</p>
-            <Link to="/shop" className="btn btn-solid">Browse the Shop →</Link>
+            <Lift as="h1" lines={['Your basket', 'is empty']} />
+            <p>Nothing on the hook yet. Have a look around the shop.</p>
+            <Link to="/shop" className="btn btn-solid btn-lg">Browse the shop</Link>
           </div>
         </div>
       </section>
@@ -82,85 +175,81 @@ export default function Cart() {
   return (
     <section className="section cart-page">
       <div className="wrap">
-        <div className="section-head" style={{ textAlign: 'left', marginBottom: 30 }}>
-          <span className="mono">♡ your bag ♡</span>
-          <h2>Cart</h2>
-        </div>
-        <StitchRow count={20} />
+        <Lift as="h1" className="cart-title" lines={['Your basket']} />
 
-        <div className="cart-layout" style={{ marginTop: 30 }}>
-          <div className="cart-items">
+        <div className="cart-layout">
+          <ul className="cart-items">
             {items.map((item) => (
-              <div className="cart-row" key={item.itemId}>
-                <div className="cart-thumb" style={{ background: item.bg }}>
-                  <ProductArt icon={item.icon} size="55%" />
-                </div>
+              <li className="cart-row" key={item.itemId}>
+                <Link to={`/product/${item.slug}`} className={`cart-thumb yarn-twist${item.images?.length ? ' has-photo' : ''}`} style={{ '--tint': item.bg }} tabIndex={-1} aria-hidden="true">
+                  <ProductImage product={item} artSize="58%" />
+                </Link>
                 <div className="cart-row-info">
-                  <h3>{item.name}</h3>
-                  <p className="cart-color">{item.color}</p>
-                  <div className="qty-row">
-                    <button onClick={() => updateQty(item.itemId, item.qty - 1)} aria-label="decrease quantity">–</button>
-                    <span>{item.qty}</span>
-                    <button onClick={() => updateQty(item.itemId, item.qty + 1)} aria-label="increase quantity">+</button>
+                  <h2><Link to={`/product/${item.slug}`}>{item.name}</Link></h2>
+                  {item.color && <p className="cart-color">{item.color}</p>}
+                  <div className="qty" role="group" aria-label={`Quantity of ${item.name}`}>
+                    <button type="button" onClick={() => updateQty(item.itemId, item.qty - 1)} aria-label="One fewer">−</button>
+                    <output>{item.qty}</output>
+                    <button type="button" onClick={() => updateQty(item.itemId, item.qty + 1)} aria-label="One more">+</button>
                   </div>
                 </div>
                 <div className="cart-row-right">
-                  <span className="price">{currency?.symbol || 'Rs'} {convert(item.price * item.qty).toFixed(2)}</span>
-                  <button className="remove-btn" onClick={() => removeItem(item.itemId)}>Remove</button>
+                  <span className="cart-price">{formatPrice(item.price * item.qty)}</span>
+                  <button type="button" className="remove-btn" onClick={() => removeItem(item.itemId)}>Remove</button>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
 
           <div className="cart-summary">
-            <h3>Order Summary</h3>
+            <h2>Order summary</h2>
 
-            {!checkingOut && (
-              <label className="ship-to-label">
-                Shipping to
-                <select value={selectedCountry} onChange={(e) => { setSelectedCountry(e.target.value); if (e.target.value !== 'PK' && paymentMethod === 'cod') setPaymentMethod('card'); }}>
-                  {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-                </select>
-              </label>
-            )}
-
-            <div className="summary-row"><span>Subtotal</span><span>{currency?.symbol || 'Rs'} {convert(subtotal).toFixed(2)}</span></div>
-            <div className="summary-row"><span>Shipping</span><span>{currency?.symbol || 'Rs'} {convert(shippingPkr).toFixed(2)}</span></div>
-            <div className="summary-row total"><span>Total</span><span>{currency?.symbol || 'Rs'} {convert(totalPkr).toFixed(2)}</span></div>
+            <div className="summary-row"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
+            <div className="summary-row"><span>Delivery in Pakistan</span><span>{formatPrice(shippingPkr)}</span></div>
+            <div className="summary-row total"><span>Total</span><span>{formatPrice(totalPkr)}</span></div>
 
             {!checkingOut ? (
-              <button className="btn btn-solid btn-lg" onClick={() => setCheckingOut(true)}>Checkout →</button>
+              <button className="btn btn-solid btn-lg" onClick={() => setCheckingOut(true)}>Check out</button>
             ) : (
-              <form className="checkout-form" onSubmit={handleCheckout}>
-                <input name="name" placeholder="Full name" required />
-                <input name="email" type="email" placeholder="Email" required />
-                <input name="line1" placeholder="Shipping address" required />
+              <form className="checkout-form" onSubmit={handleCheckout} noValidate>
+                <Field name="name" label="Full name" autoComplete="name" maxLength={100} error={fieldErrors.name} onValidate={validateField} />
+                <Field name="email" label="Email" type="email" autoComplete="email" maxLength={254} error={fieldErrors.email} onValidate={validateField} />
+                <Field name="phone" label="Phone, for the courier" type="tel" autoComplete="tel" maxLength={30} placeholder="0300 1234567" error={fieldErrors.phone} onValidate={validateField} />
+                <Field name="line1" label="Street address" autoComplete="street-address" maxLength={200} error={fieldErrors.line1} onValidate={validateField} />
                 <div className="checkout-row">
-                  <input name="city" placeholder="City" required />
-                  <input name="state" placeholder="State/Province" />
-                  <input name="zip" placeholder="Postal code" />
+                  <Field name="city" label="City" autoComplete="address-level2" maxLength={100} error={fieldErrors.city} onValidate={validateField} />
+                  <Field name="state" label="Province" optional autoComplete="address-level1" maxLength={100} />
+                  <Field name="zip" label="Postcode" optional autoComplete="postal-code" maxLength={20} />
                 </div>
 
-                <div className="payment-options">
-                  <label className={`payment-option ${paymentMethod === 'card' ? 'active' : ''}`}>
-                    <input type="radio" name="pm" checked={paymentMethod === 'card'} onChange={() => setPaymentMethod('card')} />
-                    Card (Safepay)
-                  </label>
-                  <label className={`payment-option ${paymentMethod === 'cod' ? 'active' : ''} ${!country?.codAvailable ? 'disabled' : ''}`}>
-                    <input type="radio" name="pm" disabled={!country?.codAvailable} checked={paymentMethod === 'cod'} onChange={() => setPaymentMethod('cod')} />
-                    Cash on Delivery {!country?.codAvailable && '(Pakistan only)'}
-                  </label>
+                <div className="payment-options" role="radiogroup" aria-label="Payment method">
+                  {availableMethods.length === 0 && (
+                    <p className="checkout-error">Sorry, we can't take payments for {country?.name || 'this country'} yet - please contact us.</p>
+                  )}
+                  {availableMethods.map((m) => (
+                    <label key={m.id} className={`payment-option ${method === m.id ? 'active' : ''}`}>
+                      <input type="radio" name="pm" checked={method === m.id} onChange={() => setPaymentMethod(m.id)} />
+                      <span>
+                        {m.label}
+                        <span className="payment-hint">{m.hint}</span>
+                      </span>
+                    </label>
+                  ))}
                 </div>
 
-                <textarea name="notes" rows="2" placeholder="Order notes (optional)" />
+                <Field as="textarea" name="notes" label="Order notes" optional rows={2} maxLength={1000} placeholder="Need it by a certain date? Tell us here" />
+                <p className="guest-note">
+                  Everything is made by hand, so orders take about 2 weeks to make. Faster delivery is possible for an extra
+                  charge - <Link to="/about#shipping">see shipping & delivery</Link>.
+                </p>
                 {!isAuthed && <p className="guest-note">Checking out as guest - <Link to="/login">sign in</Link> to save this order to your account.</p>}
-                {error && <p className="checkout-error">{error}</p>}
-                <button type="submit" className="btn btn-solid btn-lg" disabled={submitting}>
-                  {submitting ? 'Placing order…' : `Place Order - ${currency?.symbol || 'Rs'} ${convert(totalPkr).toFixed(2)}`}
+                {error && <p className="checkout-error" role="alert">{error}</p>}
+                <button type="submit" className="btn btn-solid btn-lg" disabled={submitting || !method}>
+                  {submitting ? 'Placing order…' : `Place order, ${formatPrice(totalPkr)}`}
                 </button>
               </form>
             )}
-            <Link to="/shop" className="continue-link">← Continue Shopping</Link>
+            <Link to="/shop" className="continue-link">Keep shopping</Link>
           </div>
         </div>
       </div>

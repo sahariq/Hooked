@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider } from './context/AdminAuthContext';
 import { CurrencyProvider } from './context/CurrencyContext';
@@ -7,8 +7,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Toast from './components/Toast';
 import ScrollToTop from './components/ScrollToTop';
-import CountryPopup from './components/CountryPopup';
-import { SnipDivider } from './components/CrochetMotifs';
+import ScrollReveal from './components/ScrollReveal';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
@@ -26,16 +25,18 @@ import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminOrders from './pages/admin/AdminOrders';
 import AdminCustomOrders from './pages/admin/AdminCustomOrders';
 import AdminProducts from './pages/admin/AdminProducts';
+import AdminReviews from './pages/admin/AdminReviews';
 
 function StorefrontLayout({ children }) {
+  const { pathname } = useLocation();
   return (
     <>
+      <a href="#main" className="skip-link">Skip to content</a>
       <Navbar />
-      <main>{children}</main>
-      <div className="wrap"><SnipDivider className="footer-snip" /></div>
+      <main id="main" tabIndex={-1}>{children}</main>
+      <ScrollReveal routeKey={pathname} />
       <Footer />
       <Toast />
-      <CountryPopup />
     </>
   );
 }
@@ -56,6 +57,7 @@ export default function App() {
               <Route path="/order/:id" element={<StorefrontLayout><OrderConfirmation /></StorefrontLayout>} />
               <Route path="/custom" element={<StorefrontLayout><CustomOrders /></StorefrontLayout>} />
               <Route path="/about" element={<StorefrontLayout><About /></StorefrontLayout>} />
+              <Route path="/shipping" element={<Navigate to="/about#shipping" replace />} />
               <Route path="/login" element={<StorefrontLayout><Login /></StorefrontLayout>} />
               <Route path="/signup" element={<StorefrontLayout><Signup /></StorefrontLayout>} />
               <Route path="/account" element={<StorefrontLayout><Account /></StorefrontLayout>} />
@@ -66,6 +68,7 @@ export default function App() {
                 <Route path="orders" element={<AdminOrders />} />
                 <Route path="custom-orders" element={<AdminCustomOrders />} />
                 <Route path="products" element={<AdminProducts />} />
+                <Route path="reviews" element={<AdminReviews />} />
               </Route>
 
               <Route path="*" element={<StorefrontLayout><NotFound /></StorefrontLayout>} />

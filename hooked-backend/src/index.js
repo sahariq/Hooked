@@ -18,6 +18,10 @@ import customOrdersRouter from './routes/customOrders.js';
 import adminRouter from './routes/admin.js';
 import customersRouter from './routes/customers.js';
 import currencyRouter from './routes/currency.js';
+import reviewsRouter from './routes/reviews.js';
+import { manualMethods } from './services/paymentConfig.js';
+import { startOrderExpiry } from './services/orderLifecycle.js';
+import { emailProvider, verifyMailer } from './services/mailer.js';
 
 const isProd = process.env.NODE_ENV === 'production';
 
@@ -33,8 +37,10 @@ const isProd = process.env.NODE_ENV === 'production';
     console.error('Invalid configuration:\n - ' + problems.join('\n - '));
     process.exit(1);
   }
-  if (isProd && !process.env.SAFEPAY_API_KEY) {
-    console.warn('WARNING: SAFEPAY_API_KEY not set - card payments are disabled, only COD orders will work.');
+  const methods = manualMethods().map((m) => m.label);
+  console.log(`Payment methods: Cash on Delivery${methods.length ? `, ${methods.join(', ')}` : ''}`);
+  if (!methods.length) {
+    console.warn('WARNING: no Easypaisa or bank account configured - only Cash on Delivery (Pakistan) is available. See .env.example.');
   }
 })();
 
@@ -52,7 +58,7 @@ app.use(helmet());
 app.use(cors({ origin: allowedOrigins, credentials: true }));
 
 // CSRF defence for cookie auth: browsers always send Origin on cross-site writes.
-// Server-to-server calls (Safepay webhook) send no Origin and pass through.
+// Non-browser clients send no Origin and pass through.
 app.use((req, res, next) => {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   const origin = req.headers.origin;
@@ -60,11 +66,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json({
-  limit: '100kb',
-  // keep the exact bytes: webhook signatures must be verified against the raw body, not JSON.stringify(req.body)
-  verify: (req, res, buf) => { req.rawBody = buf; },
-}));
+app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
 // Log the path only - query strings can contain emails/tokens
@@ -88,6 +90,7 @@ app.use('/api/customers/login', authLimiter);
 app.post('/api/customers/signup', writeLimiter);
 app.post('/api/custom-orders', writeLimiter);
 app.post('/api/orders', writeLimiter);
+app.post('/api/orders/:id/payment-claim', writeLimiter);
 
 // ---------- routes ----------
 app.use('/api/categories', categoriesRouter);
@@ -98,6 +101,13 @@ app.use('/api/custom-orders', customOrdersRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/customers', customersRouter);
 app.use('/api/currency', currencyRouter);
+app.use('/api/reviews', reviewsRouter);
+
+// Which manual payment methods are on, and the account details customers pay into.
+// Cash on Delivery availability is per country (GET /api/currency/countries -> codAvailable).
+app.get('/api/payment-methods', (req, res) => {
+  res.json(manualMethods().map(({ id, label, countries, details, referenceLabel }) => ({ id, label, countries, details, referenceLabel })));
+});
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
@@ -128,6 +138,20 @@ const PORT = process.env.PORT || 4000;
 const server = app.listen(PORT, () => {
   console.log(`Hooked backend listening on port ${PORT} (${isProd ? 'production' : 'development'})`);
 });
+startOrderExpiry();
+
+// Email: say how it's being sent, and catch a wrong Gmail app password at startup rather than on a customer's order
+{
+  const provider = emailProvider();
+  if (!provider) {
+    console.warn(`${isProd ? 'WARNING: ' : ''}Emails are OFF - they're printed here instead of sent. Set SMTP_USER/SMTP_PASS (Gmail) or RESEND_API_KEY, see .env.example.`);
+  } else {
+    verifyMailer().then((r) => {
+      if (r.ok) console.log(`Emails: sending via ${provider === 'smtp' ? process.env.SMTP_USER : 'Resend'}`);
+      else console.error(`Emails: ${provider} login FAILED - ${r.error}. Check SMTP_USER / SMTP_PASS.`);
+    });
+  }
+}
 
 function shutdown(signal) {
   console.log(`${signal} received, shutting down...`);

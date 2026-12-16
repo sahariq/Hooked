@@ -1,73 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, MotionConfig } from 'framer-motion';
-import { Heart, Scissors } from 'lucide-react';
-import ThreadDivider from '../components/ThreadDivider';
 import ProductCard from '../components/ProductCard';
-import PolaroidStack from '../components/PolaroidStack';
-import Categorytiles from '../components/Categorytiles';
+import ProductArt from '../components/ProductArt';
+import GrannySquare from '../components/GrannySquare';
+import { ROUNDS } from '../lib/granny';
 import MakerSection from '../components/MakerSection';
+import KindWords from '../components/KindWords';
+import Lift from '../components/Lift';
+import useFlood from '../hooks/useFlood';
 import useSeo from '../hooks/useSeo';
 import { api } from '../api/client';
 import './Home.css';
 
-/* ✏️ SEO ───────────────────────────────────────────────────
-   Title: keep under ~60 characters. Description: keep under ~155 characters.
-   ─────────────────────────────────────────────────────────── */
+/* ✏️ SEO: title under ~60 characters, description under ~155. */
 const SEO = {
   title: 'Hooked · Handmade Crochet Keychains, Coasters & Amigurumi',
   description:
-    'Shop handmade crochet keychains, coasters, amigurumi and softies, made to order in small batches in Islamabad and shipped worldwide. Custom orders welcome.',
+    'Shop handmade crochet keychains, coasters, amigurumi and softies, made to order in small batches in Islamabad and delivered across Pakistan. Custom orders welcome.',
   siteName: 'Hooked',
 };
 
-// Animation variants
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
-};
-
-const staggerContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.2
-    }
-  }
-};
-
-// Small decorative-heart eyebrow label: screen readers skip the hearts and read only the words.
-function Eyebrow({ children, style }) {
-  return (
-    <span className="mono" style={style}>
-      <span aria-hidden="true">♡</span> {children} <span aria-hidden="true">♡</span>
-    </span>
-  );
-}
-
-// Section divider: a "cut along the dotted line" stitch with a little heart in the middle.
-function StitchDivider() {
-  return (
-    <div className="stitch-divider" aria-hidden="true">
- 
-      <span className="stitch-divider-line" />
-      <span className="stitch-divider-heart">
-        <Heart size={16} strokeWidth={2} />
-      </span>
-      <span className="stitch-divider-line" />
-    </div>
-  );
-}
+// A custom order really is a sequence, so its steps are numbered - as rounds, the way a pattern counts.
+const CUSTOM_ROUNDS = [
+  { title: 'Tell us your idea', text: 'Colours, size, a photo of your pet, a Pinterest board. The more detail the better.' },
+  { title: 'Get a quote', text: 'You hear back within 2 days with a price and a timeline. Nothing starts until you say yes.' },
+  { title: 'We crochet it', text: 'Made by hand from start to finish, usually in about 2 weeks.' },
+  { title: 'It comes to you', text: 'Wrapped up carefully and delivered to your door, anywhere in Pakistan.' },
+];
 
 export default function Home() {
   const [categories, setCategories] = useState([]);
-  const [favorites, setFavorites] = useState([]);
+  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
-  // Page title, meta tags and structured data (see hooks/useSeo.js)
+  const floodRef = useFlood();
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   useSeo({
     title: SEO.title,
@@ -77,273 +44,134 @@ export default function Home() {
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
+        { '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: SEO.siteName, description: SEO.description, publisher: { '@id': `${origin}/#organization` } },
         {
-          '@type': 'WebSite',
-          '@id': `${origin}/#website`,
-          url: `${origin}/`,
-          name: SEO.siteName,
-          description: SEO.description,
-          publisher: { '@id': `${origin}/#organization` },
-        },
-        {
-          '@type': 'Organization',
-          '@id': `${origin}/#organization`,
-          name: SEO.siteName,
-          url: `${origin}/`,
+          '@type': 'Organization', '@id': `${origin}/#organization`, name: SEO.siteName, url: `${origin}/`,
           description: 'Handmade-to-order crochet: coasters, keychains and amigurumi.',
-          address: {
-            '@type': 'PostalAddress',
-            addressLocality: 'Islamabad',
-            addressCountry: 'PK',
-          },
-          areaServed: 'Worldwide',
+          address: { '@type': 'PostalAddress', addressLocality: 'Islamabad', addressCountry: 'PK' },
+          areaServed: 'PK',
+          sameAs: ['https://www.instagram.com/hooked0pk/'],
         },
       ],
     },
   });
 
   useEffect(() => {
-    let cancelled = false; // avoid setState after unmount
-    // allSettled: if one request fails, the other section still shows
-    Promise.allSettled([api.getCategories(), api.getProducts()])
-      .then(([cats, prods]) => {
-        if (cancelled) return;
-        if (cats.status === 'fulfilled') setCategories(cats.value);
-        else console.error('Failed to load categories', cats.reason);
-        if (prods.status === 'fulfilled') setFavorites(prods.value.slice(0, 8));
-        else console.error('Failed to load products', prods.reason);
-        if (cats.status === 'rejected' && prods.status === 'rejected') setLoadError(true);
-        setLoading(false);
-      });
+    let cancelled = false;
+    Promise.allSettled([api.getCategories(), api.getProducts()]).then(([cats, prods]) => {
+      if (cancelled) return;
+      if (cats.status === 'fulfilled') setCategories(cats.value);
+      if (prods.status === 'fulfilled') setProducts(prods.value);
+      if (cats.status === 'rejected' && prods.status === 'rejected') setLoadError(true);
+      setLoading(false);
+    });
     return () => { cancelled = true; };
   }, []);
 
+  const counts = useMemo(() => products.reduce((m, p) => ({ ...m, [p.category]: (m[p.category] || 0) + 1 }), {}), [products]);
+  // Best sellers and new pieces first, then the rest
+  const favorites = useMemo(() => [...products].sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0)).slice(0, 8), [products]);
+
   return (
-    <MotionConfig reducedMotion="user">
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-    >
-      {/* ===== HERO ===== */}
-      <motion.section 
-        className="hero gingham"
-        initial="hidden"
-        animate="visible"
-        variants={fadeUp}
-      >
-        <div className="hero-inner">
-          <motion.div variants={fadeUp}>
-            <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3, duration: 0.6 }}
-            >
-              get <span className="accent">hooked</span><br />on handmade.
-            </motion.h1>
-            <motion.p 
-              className="lede"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4, duration: 0.6 }}
-            >
-              Keychains, coasters, amigurumi &amp; softies — every piece looped, chained, and knotted by hand, one stitch at a time.
-            </motion.p>
-            <motion.div 
-              className="hero-ctas"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5, duration: 0.5 }}
-            >
-              <Link to="/shop" className="btn btn-solid">Shop the Store →</Link>
-              <Link to="/custom" className="btn">Start a Custom Order</Link>
-            </motion.div>
-          </motion.div>
-          <motion.div 
-            className="hero-art"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.3, duration: 0.7, ease: "easeOut" }}
-          >
-            <PolaroidStack />
-          </motion.div>
-        </div>
-        <ThreadDivider />
-      </motion.section>
+    <>
+      {/* ===== HERO: the square crochets itself while its pattern reads along ===== */}
+      <section className="hero" data-no-reveal>
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
+            <Lift as="h1" lines={['Squishy little things,', 'crocheted by\u00a0hand.']} />
+            <p className="hero-lede">
+              Keychains, coasters, amigurumi and softies. Every piece is made to order in Islamabad and delivered anywhere in Pakistan.
+            </p>
+            <div className="hero-ctas">
+              <Link to="/shop" className="btn btn-solid btn-lg">Shop the collection</Link>
+              <Link to="/custom" className="btn btn-lg">Plan a custom piece</Link>
+            </div>
+          </div>
 
-      {/* ===== CATEGORIES ===== */}
-      <motion.section 
-        className="section"
-        aria-labelledby="home-categories-title"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-        variants={fadeUp}
-      >
+          <div className="hero-work">
+            <div className="hero-square">
+              <GrannySquare />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== CATEGORIES as yarn balls ===== */}
+      <section className="section cats-section" aria-labelledby="cats-title">
         <div className="wrap">
           <div className="section-head">
-            <Eyebrow>what we make</Eyebrow>
-            <h2 id="home-categories-title">shop by category</h2>
-            <p>From your keys to your coffee table — four ways to bring a little handmade warmth into your day.</p>
+            <h2 id="cats-title">What's on the hook</h2>
           </div>
-          <Categorytiles categories={categories} loading={loading} error={loadError} />
-        </div>
-      </motion.section>
-
-      {/* ===== STITCH DIVIDER ===== */}
-      <StitchDivider />
-
-      {/* ===== PRODUCTS ===== */}
-      <motion.section 
-        className="section shop-preview"
-        aria-labelledby="home-favorites-title"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.1 }}
-        variants={fadeUp}
-      >
-        <div className="wrap">
-          <div className="section-head">
-            <Eyebrow>fresh off the hook</Eyebrow>
-            <h2 id="home-favorites-title">shop our favorites</h2>
-            <p>Best-sellers and new arrivals, restocked in small batches every couple of weeks.</p>
-          </div>
-          <motion.div 
-            className="prod-grid"
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-          >
-            {favorites.map((p) => (
-              <motion.div key={p.id} variants={fadeUp}>
-                <ProductCard product={p} />
-              </motion.div>
-            ))}
-          </motion.div>
-          <motion.div 
-            className="view-all-wrap"
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.2 }}
-          >
-            <Link to="/shop" className="btn">View All Products →</Link>
-          </motion.div>
-        </div>
-      </motion.section>
-
-      {/* ===== CUSTOM ORDERS ===== */}
-      <motion.section 
-        className="section"
-        aria-labelledby="home-custom-title"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-        variants={fadeUp}
-      >
-        <div className="wrap">
-          <motion.div 
-            className="custom-banner"
-            whileHover={{ scale: 1.01 }}
-            transition={{ duration: 0.3 }}
-          >
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2, duration: 0.5 }}
-            >
-              <h2 id="home-custom-title">have something in mind? <br />let's make it together.</h2>
-              <p>Send a reference photo, pick your colors, and I'll turn it into a one-of-a-kind piece — gifts, portraits of your pet, matching keychains for a wedding party, anything you can dream up.</p>
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-              >
-                <Link to="/custom" className="btn btn-cherry">Request a Custom Order →</Link>
-              </motion.div>
-            </motion.div>
-            <motion.div 
-              className="custom-steps"
-              variants={staggerContainer}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-            >
-              {[
-                { num: 1, title: 'Tell me your idea', desc: 'Photos, colors, size — the more detail, the better.' },
-                { num: 2, title: 'Get a quote & mockup', desc: "I'll confirm pricing and timeline within 2 days." },
-                { num: 3, title: 'It ships to your door', desc: 'Made to order in 2–3 weeks, carefully packaged.' }
-              ].map((step, index) => (
-                <motion.div 
-                  key={index}
-                  className="custom-step"
-                  variants={fadeUp}
-                  whileHover={{ x: 5 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <div className="step-num">{step.num}</div>
-                  <div>
-                    <h4>{step.title}</h4>
-                    <p>{step.desc}</p>
-                  </div>
-                </motion.div>
+          {loadError ? (
+            <p className="home-error">The shop couldn't load just now. Refresh the page to try again.</p>
+          ) : (
+            <ul className="cats">
+              {(loading ? Array.from({ length: 4 }, (_, i) => ({ slug: `s${i}` })) : categories).map((c) => (
+                <li key={c.slug}>
+                  {c.name ? (
+                    <Link to={`/shop/${c.slug}`} className="cat">
+                      <span className="cat-ball yarn-twist" style={{ '--tint': c.bg }}>
+                        <ProductArt icon={c.icon} size="52%" />
+                      </span>
+                      <span className="cat-name">{c.name}</span>
+                      <span className="cat-blurb">{c.blurb}</span>
+                      {counts[c.slug] > 0 && <span className="cat-count">{counts[c.slug]} {counts[c.slug] === 1 ? 'piece' : 'pieces'}</span>}
+                    </Link>
+                  ) : (
+                    <span className="cat is-loading" aria-hidden="true"><span className="cat-ball" /></span>
+                  )}
+                </li>
               ))}
-            </motion.div>
-          </motion.div>
+            </ul>
+          )}
         </div>
-      </motion.section>
+      </section>
 
-      {/* ===== ABOUT PREVIEW ===== */}
+      {/* ===== FAVOURITES ===== */}
+      {favorites.length > 0 && (
+        <section className="section favs-section" aria-labelledby="favs-title">
+          <div className="wrap">
+            <div className="favs-head">
+              <div className="section-head">
+                <h2 id="favs-title">Fresh off the hook</h2>
+                <p>Made in small batches, so popular pieces come and go. Anything here can also be made in your colours.</p>
+              </div>
+              <Link to="/shop" className="btn">See all {products.length} pieces</Link>
+            </div>
+            <div className="prod-grid">
+              {favorites.map((p) => <ProductCard key={p.id} product={p} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ===== CUSTOM ORDERS, counted in rounds ===== */}
+      <section className="custom-band" ref={floodRef} aria-labelledby="custom-title">
+        <div className="wrap custom-grid">
+          <div className="custom-copy">
+            <h2 id="custom-title">Have something in mind? We'll make it with you.</h2>
+            <p>
+              Matching keychains for a wedding party, a softie that looks like your cat, coasters in your kitchen's colours.
+              If it can be crocheted, we'll figure it out together.
+            </p>
+            <Link to="/custom" className="btn btn-cherry btn-lg">Start a custom order</Link>
+          </div>
+          <ol className="custom-rounds">
+            {CUSTOM_ROUNDS.map((s, i) => (
+              <li key={s.title} style={{ '--yarn': ROUNDS[i].color }}>
+                <span className="custom-rnd" aria-hidden="true">{i + 1}</span>
+                <div>
+                  <h3>{s.title}</h3>
+                  <p>{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <KindWords />
       <MakerSection />
-
-      {/* ===== NEWSLETTER ===== */}
-      <motion.section 
-        className="newsletter"
-        aria-labelledby="home-newsletter-title"
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-        variants={fadeUp}
-      >
-        <div className="wrap">
-          <motion.div 
-            className="news-inner"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <Eyebrow style={{ color: 'var(--cherry-dark)' }}>stay in the loop</Eyebrow>
-            <h2 id="home-newsletter-title">be the first to know</h2>
-            <p>New drops, restocks, and the occasional yarn ramble — straight to your inbox.</p>
-            <motion.form 
-              className="news-form" 
-              onSubmit={(e) => { e.preventDefault(); /* TODO: POST to a /api/newsletter endpoint (or Mailchimp/Resend) before launch */ }}
-              whileHover={{ scale: 1.02 }}
-              transition={{ duration: 0.2 }}
-            >
-              <input
-                type="email"
-                name="email"
-                autoComplete="email"
-                aria-label="Email address"
-                placeholder="your email address"
-                required
-              />
-              <motion.button 
-                type="submit" 
-                className="btn btn-solid"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-              >
-                Join the List
-              </motion.button>
-            </motion.form>
-          </motion.div>
-        </div>
-      </motion.section>
-    </motion.div>
-    </MotionConfig>
+    </>
   );
 }

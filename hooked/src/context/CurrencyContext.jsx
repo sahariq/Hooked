@@ -1,62 +1,42 @@
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
 import { api } from '../api/client';
 
+/*
+  Hooked delivers within Pakistan only, so prices are always shown in rupees and the
+  shipping cost comes from the one country the shop delivers to. (This used to let shoppers
+  pick a country and currency; the old saved choice in the browser is cleared below.)
+*/
+
 const CurrencyContext = createContext(null);
-const STORAGE_KEY = 'hooked_country_currency';
+const OLD_STORAGE_KEY = 'hooked_country_currency';
+const HOME_COUNTRY = 'PK';
 
 export function CurrencyProvider({ children }) {
   const [countries, setCountries] = useState([]);
-  const [rates, setRates] = useState([]);
-  const [countryCode, setCountryCode] = useState(null);
-  const [currencyCode, setCurrencyCode] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [showPopup, setShowPopup] = useState(false);
 
   useEffect(() => {
-    Promise.all([api.getCountries(), api.getRates()])
-      .then(([c, r]) => {
-        setCountries(c);
-        setRates(r);
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const { country, currency } = JSON.parse(saved);
-          setCountryCode(country);
-          setCurrencyCode(currency);
-        } else {
-          setShowPopup(true);
-        }
-      })
+    try { localStorage.removeItem(OLD_STORAGE_KEY); } catch { /* storage blocked: nothing to clear */ }
+    api.getCountries()
+      .then(setCountries)
+      .catch(() => setCountries([]))
       .finally(() => setLoading(false));
   }, []);
 
-  const selectCountry = useCallback((country, currency) => {
-    setCountryCode(country);
-    setCurrencyCode(currency);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ country, currency }));
-    setShowPopup(false);
-  }, []);
+  const country = useMemo(() => countries.find((c) => c.code === HOME_COUNTRY) || countries[0] || null, [countries]);
 
-  const country = useMemo(() => countries.find((c) => c.code === countryCode) || null, [countries, countryCode]);
-  const currency = useMemo(() => rates.find((r) => r.code === currencyCode) || rates.find((r) => r.code === 'PKR'), [rates, currencyCode]);
-
-  // convert a PKR amount into the selected display currency
-  const convert = useCallback((pkrAmount) => {
-    if (!currency || currency.code === 'PKR') return pkrAmount;
-    return pkrAmount / currency.rateToPkr;
-  }, [currency]);
-
-  // format a PKR amount as a nicely displayed price string in the selected currency
-  const formatPrice = useCallback((pkrAmount) => {
-    const converted = convert(pkrAmount);
-    const symbol = currency?.symbol || 'Rs';
-    return `${symbol} ${converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  }, [convert, currency]);
+  const convert = useCallback((pkrAmount) => pkrAmount, []);
+  const formatPrice = useCallback(
+    (pkrAmount) => `Rs ${Number(pkrAmount).toLocaleString('en-PK', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`,
+    []
+  );
 
   const value = {
-    countries, rates, loading, showPopup,
-    countryCode, currencyCode, country, currency,
-    selectCountry, convert, formatPrice,
-    reopenPopup: () => setShowPopup(true),
+    countries, loading, country,
+    countryCode: country?.code || HOME_COUNTRY,
+    currencyCode: 'PKR',
+    currency: { code: 'PKR', symbol: 'Rs' },
+    convert, formatPrice,
   };
 
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
