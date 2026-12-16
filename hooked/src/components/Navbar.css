@@ -1,7 +1,7 @@
 .site-header{ position:sticky; top:0; z-index:50; }
 
 .topbar{
-  background:var(--baby-pink); color:var(--plum); border-bottom:2px solid var(--plum); text-align:center; font-size:13.5px; font-weight:600;
+  background:var(--plum); color:#F6E7EF; text-align:center; font-size:13.5px; font-weight:600;
   padding:8px 16px; line-height:1.4;
 }
 

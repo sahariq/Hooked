@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import Logo from '../assets/logo.png';
+import LogoLight from '../assets/logo-light.png';
 import { SOCIAL } from '../lib/social';
 import './Footer.css';
 
@@ -27,7 +27,7 @@ export default function Footer() {
       <div className="wrap">
         <div className="footer-grid">
           <div className="footer-brand">
-            <img src={Logo} alt="Hooked" className="footer-logo" width="220" height="55" />
+            <img src={LogoLight} alt="Hooked" className="footer-logo" width="220" height="55" />
             <p>Crochet keychains, coasters, amigurumi and softies, made by hand to order in Islamabad.</p>
             {SOCIAL.instagram.url && (
               <a className="footer-insta" href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">

@@ -33,21 +33,23 @@
 .favs-head .section-head{ margin-bottom:0; }
 
 /* ===== CUSTOM ORDERS ===== */
-.custom-band{ background:var(--baby-blue); color:var(--plum); padding:96px 0; margin-top:24px; border-top:2.5px solid var(--plum); border-bottom:2.5px solid var(--plum); }
+.custom-band{ background:var(--plum); color:#fff; padding:96px 0; margin-top:24px; }
+.custom-band .btn{ border-color:#000; box-shadow:0 4px 0 #000; }
+.custom-band .btn:hover{ box-shadow:0 6px 0 #000; }
 .custom-grid{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); gap:64px; align-items:start; }
-.custom-copy h2{ color:var(--plum); font-size:clamp(38px, 4.6vw, 62px); }
-.custom-copy p{ margin:22px 0 32px; font-size:18px; line-height:1.6; color:var(--plum-2); max-width:44ch; }
+.custom-copy h2{ color:#fff; font-size:clamp(38px, 4.6vw, 62px); }
+.custom-copy p{ margin:22px 0 32px; font-size:18px; line-height:1.6; color:#E8D9E3; max-width:44ch; }
 
 .custom-rounds{ list-style:none; display:flex; flex-direction:column; }
-.custom-rounds li{ display:grid; grid-template-columns:64px 1fr; gap:20px; padding:22px 0; border-top:2px dashed rgba(59,31,51,.22); }
+.custom-rounds li{ display:grid; grid-template-columns:64px 1fr; gap:20px; padding:22px 0; border-top:2px dashed rgba(255,255,255,.18); }
 .custom-rounds li:first-child{ border-top:0; padding-top:4px; }
-.custom-rounds h3{ font-size:20px; color:var(--plum); }
-.custom-rounds p{ color:var(--plum-2); font-size:15.5px; margin-top:4px; max-width:46ch; }
+.custom-rounds h3{ font-size:20px; color:#fff; }
+.custom-rounds p{ color:#E8D9E3; font-size:15.5px; margin-top:4px; max-width:46ch; }
 /* round number set inside a ring of that round's yarn colour */
 .custom-rnd{
   width:58px; height:58px; border-radius:50%; display:grid; place-items:center;
   font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:24px; color:var(--plum); background:var(--yarn);
-  box-shadow:0 0 0 4px var(--baby-blue), 0 0 0 6.5px var(--plum);
+  box-shadow:0 0 0 4px var(--plum), 0 0 0 7px var(--yarn);
 }
 
 @media(max-width:1080px){
