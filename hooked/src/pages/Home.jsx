@@ -6,6 +6,8 @@ import GrannySquare from '../components/GrannySquare';
 import { ROUNDS } from '../lib/granny';
 import MakerSection from '../components/MakerSection';
 import KindWords from '../components/KindWords';
+import Ticker from '../components/Ticker';
+import useFlood from '../hooks/useFlood';
 import useSeo from '../hooks/useSeo';
 import { api } from '../api/client';
 import './Home.css';
@@ -19,6 +21,16 @@ const SEO = {
 };
 
 // A custom order really is a sequence, so its steps are numbered - as rounds, the way a pattern counts.
+// The strip that scrolls under the hero
+const TICKER = [
+  'Made to order',
+  'Delivered across Pakistan',
+  'Ready in about 2 weeks',
+  'Every stitch by hand',
+  'Custom orders welcome',
+  'Cash on delivery, Easypaisa or bank transfer',
+];
+
 const CUSTOM_ROUNDS = [
   { title: 'Tell us your idea', text: 'Colours, size, a photo of your pet, a Pinterest board. The more detail the better.' },
   { title: 'Get a quote', text: 'You hear back within 2 days with a price and a timeline. Nothing starts until you say yes.' },
@@ -32,6 +44,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
 
+  const floodRef = useFlood();
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   useSeo({
     title: SEO.title,
@@ -72,10 +85,14 @@ export default function Home() {
   return (
     <>
       {/* ===== HERO: the square crochets itself while its pattern reads along ===== */}
-      <section className="hero">
+      <section className="hero" data-no-reveal>
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <h1>Squishy little things, crocheted by&nbsp;hand.</h1>
+            {/* each line lifts up into place, one after the other */}
+            <h1 aria-label="Squishy little things, crocheted by hand.">
+              <span className="hero-line" aria-hidden="true"><span>Squishy little things,</span></span>
+              <span className="hero-line is-pink" aria-hidden="true"><span>crocheted by&nbsp;hand.</span></span>
+            </h1>
             <p className="hero-lede">
               Keychains, coasters, amigurumi and softies. Every piece is made to order in Islamabad and delivered anywhere in Pakistan.
             </p>
@@ -92,6 +109,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <Ticker items={TICKER} />
 
       {/* ===== CATEGORIES as yarn balls ===== */}
       <section className="section cats-section" aria-labelledby="cats-title">
@@ -143,7 +162,7 @@ export default function Home() {
       )}
 
       {/* ===== CUSTOM ORDERS, counted in rounds ===== */}
-      <section className="custom-band" aria-labelledby="custom-title">
+      <section className="custom-band" ref={floodRef} aria-labelledby="custom-title">
         <div className="wrap custom-grid">
           <div className="custom-copy">
             <h2 id="custom-title">Have something in mind? We'll make it with you.</h2>

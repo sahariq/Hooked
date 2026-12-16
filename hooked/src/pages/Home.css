@@ -6,7 +6,32 @@
 .hero-lede{ margin-top:26px; font-size:19px; line-height:1.55; color:var(--plum-2); max-width:34ch; }
 .hero-ctas{ display:flex; flex-wrap:wrap; gap:16px; margin-top:34px; }
 
-.hero-work{ position:relative; }
+.hero-work{ position:relative; isolation:isolate; }
+
+/* ---------- the opening: lines lift in, then the rest follows; the square builds, glows, then floats ---------- */
+.hero-line{ display:block; overflow:hidden; padding-bottom:.1em; margin-bottom:-.1em; }
+.hero-line > span{ display:inline-block; animation:hero-lift 1s cubic-bezier(.2,.8,.2,1) both; animation-delay:.15s; }
+.hero-line + .hero-line > span{ animation-delay:.38s; }
+.hero-line.is-pink{ color:var(--bubblegum-d); }
+.hero-lede{ animation:hero-fade .8s ease .8s both; }
+.hero-ctas{ animation:hero-fade .8s ease 1s both; }
+@keyframes hero-lift{ from{ transform:translateY(108%); } to{ transform:none; } }
+@keyframes hero-fade{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+
+/* a soft pink-and-blue glow behind the square, breathing slowly */
+.hero-work::before{
+  content:''; position:absolute; z-index:-1; inset:-14% -22% -14% -10%;
+  background:radial-gradient(circle at 58% 48%, rgba(244,143,177,.55), rgba(156,198,238,.42) 42%, transparent 70%);
+  filter:blur(34px); animation:hero-glow 7s ease-in-out infinite alternate;
+}
+@keyframes hero-glow{ from{ transform:scale(.94) translate(0, 0); opacity:.85; } to{ transform:scale(1.06) translate(-2%, 2%); opacity:1; } }
+
+/* once the last round is done (about 5s), the square starts to float */
+.hero-square{ animation:hero-float 5.5s ease-in-out 5.4s infinite; }
+@keyframes hero-float{
+  0%, 100%{ transform:rotate(3deg) translateY(0); }
+  50%{ transform:rotate(1.5deg) translateY(-14px); }
+}
 .hero-square{ width:min(100%, 560px); margin-left:auto; transform:rotate(3deg); }
 
 
@@ -34,6 +59,11 @@
 
 /* ===== CUSTOM ORDERS ===== */
 .custom-band{ background:var(--plum); color:#fff; padding:96px 0; margin-top:24px; }
+/* colour flood: the burgundy grows up out of a circle at the bottom as the section scrolls in (hooks/useFlood.js) */
+.custom-band{ clip-path:circle(calc(6% + var(--flood, 1) * 118%) at 50% 100%); }
+.custom-band .custom-grid{ transition:opacity .6s ease, transform .8s cubic-bezier(.2,.75,.25,1); }
+.custom-band:not(.is-flooded) .custom-grid{ opacity:0; transform:translateY(40px); }
+@media (prefers-reduced-motion: reduce){ .custom-band{ clip-path:none; } .custom-band .custom-grid{ opacity:1 !important; transform:none !important; } }
 .custom-band .btn{ border-color:#000; box-shadow:0 4px 0 #000; }
 .custom-band .btn:hover{ box-shadow:0 6px 0 #000; }
 .custom-grid{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); gap:64px; align-items:start; }
