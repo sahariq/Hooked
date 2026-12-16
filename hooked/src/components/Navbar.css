@@ -1,7 +1,7 @@
 .site-header{ position:sticky; top:0; z-index:50; }
 
 .topbar{
-  background:var(--plum); color:#F6E7EF; text-align:center; font-size:13.5px; font-weight:600;
+  background:var(--baby-pink); color:var(--plum); border-bottom:2px solid var(--plum); text-align:center; font-size:13.5px; font-weight:600;
   padding:8px 16px; line-height:1.4;
 }
 
@@ -32,7 +32,7 @@
 .nav-basket .nav-weave{ fill:none; stroke-dasharray:2 2.4; stroke-width:1.6; }
 .nav-count{
   position:absolute; top:0; right:-2px; min-width:21px; height:21px; padding:0 5px; border-radius:999px;
-  background:var(--bubblegum); color:#fff; border:2px solid var(--plum); font-size:11.5px; font-weight:800;
+  background:var(--bubblegum); color:var(--plum); border:2px solid var(--plum); font-size:11.5px; font-weight:800;
   display:grid; place-items:center; line-height:1;
 }
 

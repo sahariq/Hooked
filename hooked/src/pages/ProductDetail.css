@@ -38,7 +38,7 @@
 }
 .color-chip input{ position:absolute; opacity:0; pointer-events:none; }
 .color-chip:hover{ background:var(--tint-pink); }
-.color-chip.is-on{ background:var(--plum); color:#fff; }
+.color-chip.is-on{ background:var(--bubblegum); color:var(--plum); box-shadow:0 3px 0 var(--plum); }
 .color-chip:has(input:focus-visible){ outline:3px solid var(--cornflower); outline-offset:3px; }
 
 .buy-row{ display:flex; gap:14px; margin-top:28px; align-items:stretch; }

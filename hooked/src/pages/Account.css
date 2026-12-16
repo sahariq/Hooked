@@ -6,7 +6,7 @@
   font-size:15px; font-weight:800; cursor:pointer;
 }
 .account-tabs button:hover{ background:var(--tint-pink); }
-.account-tabs button.active{ background:var(--plum); color:#fff; }
+.account-tabs button.active{ background:var(--bubblegum); color:var(--plum); box-shadow:0 3px 0 var(--plum); }
 .account-tabs .logout-btn{
   margin-left:auto; display:flex; align-items:center; gap:6px; background:none; border:0;
   color:var(--bubblegum-d); text-decoration:underline; text-underline-offset:3px;

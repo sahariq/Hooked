@@ -14,9 +14,9 @@
   transition:background .15s ease;
 }
 .shop-chip:hover{ background:var(--tint-pink); }
-.shop-chip.is-on{ background:var(--plum); color:#fff; }
+.shop-chip.is-on{ background:var(--bubblegum); color:var(--plum); box-shadow:0 3px 0 var(--plum); }
 .shop-chip-yarn{ width:11px; height:11px; border-radius:50%; border:1.5px solid var(--plum); }
-.shop-chip.is-on .shop-chip-yarn{ border-color:#fff; }
+.shop-chip.is-on .shop-chip-yarn{ border-color:var(--plum); }
 
 .shop-sort{ display:flex; align-items:center; gap:14px; }
 .shop-count{ font-weight:700; color:var(--plum-2); font-size:14.5px; }

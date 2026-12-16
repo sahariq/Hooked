@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import ProductArt from '../components/ProductArt';
@@ -31,8 +31,6 @@ export default function Home() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
-  const [round, setRound] = useState(0);
-  const onRoundChange = useCallback((r) => setRound(r), []);
 
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   useSeo({
@@ -89,19 +87,7 @@ export default function Home() {
 
           <div className="hero-work">
             <div className="hero-square">
-              <GrannySquare onRoundChange={onRoundChange} />
-            </div>
-            <div className="hero-pattern" aria-label="Granny square pattern">
-              <h2 className="hero-pattern-title">Granny square</h2>
-              <p className="hero-pattern-note">US terms. Tap the square to watch it again.</p>
-              <ol>
-                {ROUNDS.map((r, i) => (
-                  <li key={r.name} className={round === i ? 'is-working' : round === -1 || i < round ? 'is-done' : ''}>
-                    <span className="hero-pattern-yarn" style={{ background: r.color }} aria-hidden="true" />
-                    <span><strong>Round {i + 1}.</strong> {r.text}</span>
-                  </li>
-                ))}
-              </ol>
+              <GrannySquare />
             </div>
           </div>
         </div>

@@ -27,9 +27,9 @@
 /* stitch-marker shaped badge */
 .band-marker{
   position:absolute; top:14px; left:14px; z-index:2; padding:5px 12px 5px 10px; border-radius:999px 999px 999px 4px;
-  background:var(--butter); border:2px solid var(--plum); font-size:12.5px; font-weight:800; transform:rotate(-4deg);
+  background:var(--spearmint); border:2px solid var(--plum); font-size:12.5px; font-weight:800; transform:rotate(-4deg);
 }
-.band-marker.is-new{ background:var(--spearmint); color:#fff; }
+.band-marker.is-new{ background:var(--butter); color:var(--plum); }
 
 .band-note{
   position:absolute; left:14px; bottom:14px; z-index:2; background:var(--plum); color:#fff;

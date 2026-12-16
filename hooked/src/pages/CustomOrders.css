@@ -56,8 +56,8 @@
 }
 .co-tag i{ width:12px; height:12px; border-radius:50%; border:1.5px solid var(--plum); }
 .co-tag input:hover + span{ background:var(--tint-pink); }
-.co-tag input:checked + span{ background:var(--plum); color:#fff; }
-.co-tag input:checked + span i{ border-color:#fff; }
+.co-tag input:checked + span{ background:var(--bubblegum); color:var(--plum); box-shadow:0 3px 0 var(--plum); }
+.co-tag input:checked + span i{ border-color:var(--plum); }
 .co-tag input:focus-visible + span{ outline:3px solid var(--cornflower); outline-offset:3px; }
 
 .co-hp{ position:absolute; left:-9999px; width:1px; height:1px; opacity:0; }

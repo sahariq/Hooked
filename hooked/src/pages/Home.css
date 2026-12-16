@@ -6,28 +6,9 @@
 .hero-lede{ margin-top:26px; font-size:19px; line-height:1.55; color:var(--plum-2); max-width:34ch; }
 .hero-ctas{ display:flex; flex-wrap:wrap; gap:16px; margin-top:34px; }
 
-.hero-work{ position:relative; padding-bottom:40px; }
+.hero-work{ position:relative; }
 .hero-square{ width:min(100%, 560px); margin-left:auto; transform:rotate(3deg); }
 
-/* the written pattern, on a slip of paper tucked under the square */
-.hero-pattern{
-  position:absolute; left:0; bottom:0; width:min(330px, 62%); background:var(--card);
-  border:2.5px solid var(--plum); border-radius:10px; padding:18px 18px 14px; box-shadow:0 5px 0 var(--plum);
-  transform:rotate(-2.5deg);
-}
-.hero-pattern-title{ font-family:var(--text); font-weight:800; font-size:17px; line-height:1.2; }
-.hero-pattern-note{ font-size:12.5px; color:var(--plum-2); margin:2px 0 10px; }
-.hero-pattern ol{ list-style:none; display:flex; flex-direction:column; gap:7px; }
-.hero-pattern li{
-  display:grid; grid-template-columns:12px 1fr; gap:9px; align-items:start;
-  font-size:13px; line-height:1.4; color:var(--plum-3); transition:color .25s ease;
-}
-.hero-pattern li strong{ font-weight:800; }
-.hero-pattern li.is-done{ color:var(--plum-2); }
-.hero-pattern li.is-working{ color:var(--plum); }
-.hero-pattern-yarn{ width:12px; height:12px; border-radius:50%; margin-top:3px; border:1.5px solid var(--plum); opacity:.35; transition:opacity .25s ease, transform .25s ease; }
-.hero-pattern li.is-done .hero-pattern-yarn{ opacity:1; }
-.hero-pattern li.is-working .hero-pattern-yarn{ opacity:1; transform:scale(1.35); }
 
 /* ===== CATEGORIES ===== */
 .cats-section{ padding-top:40px; }
@@ -52,30 +33,27 @@
 .favs-head .section-head{ margin-bottom:0; }
 
 /* ===== CUSTOM ORDERS ===== */
-.custom-band{ background:var(--plum); color:#fff; padding:96px 0; margin-top:24px; }
+.custom-band{ background:var(--baby-blue); color:var(--plum); padding:96px 0; margin-top:24px; border-top:2.5px solid var(--plum); border-bottom:2.5px solid var(--plum); }
 .custom-grid{ display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); gap:64px; align-items:start; }
-.custom-copy h2{ color:#fff; font-size:clamp(38px, 4.6vw, 62px); }
-.custom-copy p{ margin:22px 0 32px; font-size:18px; line-height:1.6; color:#E8D9E3; max-width:44ch; }
-.custom-band .btn{ box-shadow:0 4px 0 #000; border-color:#000; }
-.custom-band .btn:hover{ box-shadow:0 6px 0 #000; }
+.custom-copy h2{ color:var(--plum); font-size:clamp(38px, 4.6vw, 62px); }
+.custom-copy p{ margin:22px 0 32px; font-size:18px; line-height:1.6; color:var(--plum-2); max-width:44ch; }
 
 .custom-rounds{ list-style:none; display:flex; flex-direction:column; }
-.custom-rounds li{ display:grid; grid-template-columns:64px 1fr; gap:20px; padding:22px 0; border-top:2px dashed rgba(255,255,255,.18); }
+.custom-rounds li{ display:grid; grid-template-columns:64px 1fr; gap:20px; padding:22px 0; border-top:2px dashed rgba(59,31,51,.22); }
 .custom-rounds li:first-child{ border-top:0; padding-top:4px; }
-.custom-rounds h3{ font-size:20px; color:#fff; }
-.custom-rounds p{ color:#E8D9E3; font-size:15.5px; margin-top:4px; max-width:46ch; }
+.custom-rounds h3{ font-size:20px; color:var(--plum); }
+.custom-rounds p{ color:var(--plum-2); font-size:15.5px; margin-top:4px; max-width:46ch; }
 /* round number set inside a ring of that round's yarn colour */
 .custom-rnd{
   width:58px; height:58px; border-radius:50%; display:grid; place-items:center;
   font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:24px; color:var(--plum); background:var(--yarn);
-  box-shadow:0 0 0 4px var(--plum), 0 0 0 7px var(--yarn);
+  box-shadow:0 0 0 4px var(--baby-blue), 0 0 0 6.5px var(--plum);
 }
 
 @media(max-width:1080px){
   .hero-grid{ grid-template-columns:1fr; gap:40px; }
   .hero-copy h1{ max-width:12ch; }
   .hero-square{ margin:0 auto; width:min(88%, 520px); }
-  .hero-pattern{ position:relative; width:auto; max-width:460px; margin:-40px auto 0; }
   .hero-work{ padding-bottom:0; }
   .cats{ grid-template-columns:repeat(2, minmax(0, 1fr)); gap:36px 24px; }
   .custom-grid{ grid-template-columns:1fr; gap:48px; }
@@ -85,7 +63,6 @@
   .hero-lede{ font-size:17px; }
   .hero-ctas .btn{ flex:1 1 100%; }
   .hero-square{ width:100%; transform:rotate(2deg); }
-  .hero-pattern{ margin-top:-24px; }
   .favs-head{ flex-direction:column; align-items:flex-start; }
   .cat-name{ font-size:24px; }
   .cat-blurb{ font-size:14px; }

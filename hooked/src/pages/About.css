@@ -14,7 +14,7 @@
 .ab-chain li:nth-child(2) .ab-chain-loop{ background:var(--butter); }
 .ab-chain li:nth-child(3) .ab-chain-loop{ background:var(--cornflower); }
 .ab-chain li:nth-child(4) .ab-chain-loop{ background:var(--spearmint); }
-.ab-chain li:nth-child(5) .ab-chain-loop{ background:var(--plum); box-shadow:0 0 0 4px var(--paper), 0 0 0 7px var(--bubblegum); }
+.ab-chain li:nth-child(5) .ab-chain-loop{ background:var(--cornflower); box-shadow:0 0 0 4px var(--paper), 0 0 0 7px var(--bubblegum); }
 .ab-chain-when{ font-weight:800; color:var(--bubblegum-d); font-size:14.5px; }
 .ab-chain h3{ font-size:20px; margin:4px 0 6px; }
 .ab-chain p{ font-size:15.5px; color:var(--plum-2); }
@@ -50,10 +50,10 @@
 .ab-faq-item a{ color:var(--bubblegum-d); font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 
 /* ---------- contact ---------- */
-.ab-contact{ background:var(--bubblegum); padding:72px 0; border-top:2.5px solid var(--plum); border-bottom:2.5px solid var(--plum); margin-top:40px; }
+.ab-contact{ background:var(--baby-pink); padding:72px 0; border-top:2.5px solid var(--plum); border-bottom:2.5px solid var(--plum); margin-top:40px; }
 .ab-contact-inner{ display:flex; align-items:center; justify-content:space-between; gap:32px; flex-wrap:wrap; }
-.ab-contact h2{ color:#fff; font-size:clamp(36px, 4.4vw, 56px); }
-.ab-contact p{ color:#fff; font-size:18px; margin-top:10px; font-weight:500; }
+.ab-contact h2{ color:var(--plum); font-size:clamp(36px, 4.4vw, 56px); }
+.ab-contact p{ color:var(--plum-2); font-size:18px; margin-top:10px; font-weight:500; }
 .ab-contact-actions{ display:flex; gap:14px; flex-wrap:wrap; }
 
 @media(max-width:1000px){

@@ -2,7 +2,9 @@
 
 /* ==========================================================================
    Hooked - "pattern book" tokens
-   Yarn colours are saturated (like real cotton yarn); pastel tints only sit behind product art.
+   The shop's colours are baby pink and baby blue. Plum is the ink: text and outlines only.
+   (Older token names like --butter / --spearmint are kept so every page picks up the palette;
+   they now hold blue and pink.)
    ========================================================================== */
 :root{
   --paper:   #FFF7F9;   /* page */
@@ -12,16 +14,18 @@
   --plum-3:  #9C8796;   /* tertiary text, on paper only */
   --rule:    #EBD6DF;   /* hairlines + ghost chart symbols */
 
-  --bubblegum:   #EC5F95;
-  --bubblegum-d: #C93A75;
-  --cornflower:  #5F86E6;
-  --butter:      #FFC94D;
-  --spearmint:   #3DBE8B;
+  --bubblegum:   #F48FB1;   /* pink - fills: buttons, dots, stitches */
+  --bubblegum-d: #B03F6B;   /* deep pink - pink text and links (readable on the page) */
+  --cornflower:  #6FA6DE;   /* blue - focus rings, accents */
+  --butter:      #9CC6EE;   /* baby blue - secondary fills */
+  --spearmint:   #F9BED3;   /* baby pink - soft fills */
+  --baby-blue:   #CFE3F5;   /* blue section backgrounds */
+  --baby-pink:   #FBD3E1;   /* pink section backgrounds */
 
   --tint-pink:  #FCE4EE;
-  --tint-blue:  #E3EBFC;
-  --tint-yellow:#FFF1CC;
-  --tint-mint:  #DDF4EA;
+  --tint-blue:  #E6F0FB;
+  --tint-yellow:#E6F0FB;   /* (was yellow) */
+  --tint-mint:  #E6F0FB;   /* (was mint) */
 
   /* errors: a true red, kept apart from the brand pink so a problem never looks like decoration */
   --danger:      #C4202E;
@@ -99,10 +103,11 @@ ul{ list-style:none; }
 }
 .btn:hover{ transform:translateY(-2px); box-shadow:0 6px 0 var(--plum); }
 .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--plum); }
-.btn-solid{ background:var(--bubblegum); color:#fff; }
-.btn-solid:hover{ background:var(--bubblegum-d); }
+.btn-solid{ background:var(--bubblegum); color:var(--plum); }
+.btn-solid:hover{ background:#F07AA3; }
 .btn-outline{ background:var(--card); }
 .btn-cherry{ background:var(--butter); color:var(--plum); }
+.btn-cherry:hover{ background:#86B8E8; }
 .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none !important; box-shadow:0 4px 0 var(--plum) !important; }
 .btn-sm{ padding:9px 18px; font-size:13.5px; box-shadow:0 3px 0 var(--plum); }
 .btn-lg{ padding:17px 32px; font-size:16px; }
@@ -143,7 +148,7 @@ ul{ list-style:none; }
   box-shadow:0 6px 0 var(--bubblegum); z-index:200;
   animation:toast-in .25s ease;
 }
-.cart-toast svg{ color:var(--butter); flex-shrink:0; }
+.cart-toast svg{ color:var(--spearmint); flex-shrink:0; }
 @keyframes toast-in{
   from{ opacity:0; transform:translate(-50%, 10px); }
   to{ opacity:1; transform:translate(-50%, 0); }
@@ -175,7 +180,7 @@ ul{ list-style:none; }
   clip-path:inset(0 100% 0 0); transition:clip-path 1s cubic-bezier(.6,.05,.3,1) calc(var(--rv-delay, 0ms) + 250ms);
 }
 .rv-on .section-head.rv.is-in h2::after, .rv-on .rv.is-in .section-head h2::after{ clip-path:inset(0 0 0 0); }
-.custom-band .section-head h2::after, .ab-contact .section-head h2::after{ background:repeating-linear-gradient(90deg, var(--butter) 0 14px, transparent 14px 22px); }
+.custom-band .section-head h2::after{ background:repeating-linear-gradient(90deg, var(--bubblegum) 0 14px, transparent 14px 22px); }
 
 main{ padding-bottom:48px; }
 main:focus{ outline:none; }

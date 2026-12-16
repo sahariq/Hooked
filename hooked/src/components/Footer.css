@@ -1,39 +1,40 @@
-.site-footer{ background:var(--plum); color:#F6E7EF; padding:80px 0 30px; position:relative; }
+.site-footer{ background:var(--baby-blue); color:var(--plum); padding:80px 0 30px; position:relative; border-top:0; }
 /* scalloped top edge, like the shell-stitch border of a blanket */
 .site-footer::before{
+  filter:drop-shadow(0 -2.5px 0 var(--plum));
   content:''; position:absolute; left:0; right:0; top:-15px; height:16px;
-  background:radial-gradient(circle at 14px 16px, var(--plum) 13px, transparent 14px) 0 0 / 28px 16px repeat-x;
+  background:radial-gradient(circle at 14px 16px, var(--baby-blue) 13px, transparent 14px) 0 0 / 28px 16px repeat-x;
 }
 
 .footer-grid{ display:grid; grid-template-columns:1.5fr 1fr 1.1fr 1.2fr; gap:44px; margin-bottom:56px; }
 .footer-logo{ height:52px; width:auto; margin-bottom:18px; }
-.footer-brand p{ color:#E0CCD8; font-size:15px; max-width:32ch; margin-bottom:20px; }
+.footer-brand p{ color:var(--plum-2); font-size:15px; max-width:32ch; margin-bottom:20px; }
 .footer-insta{
   display:inline-flex; align-items:center; gap:9px; padding:9px 16px 9px 12px; border-radius:999px;
-  background:var(--bubblegum); color:#fff; font-weight:800; font-size:14.5px; border:2px solid #000;
-  box-shadow:0 3px 0 #000; transition:transform .12s ease, box-shadow .12s ease;
+  background:var(--bubblegum); color:var(--plum); font-weight:800; font-size:14.5px; border:2px solid var(--plum);
+  box-shadow:0 3px 0 var(--plum); transition:transform .12s ease, box-shadow .12s ease;
 }
-.footer-insta:hover{ transform:translateY(-2px); box-shadow:0 5px 0 #000; }
+.footer-insta:hover{ transform:translateY(-2px); box-shadow:0 5px 0 var(--plum); }
 .footer-insta svg{ width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:2; }
 .foot-social{ display:flex; gap:14px; margin-top:12px; }
 .foot-social a{ font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 
-.site-footer h4{ font-size:16px; font-weight:800; color:#fff; margin-bottom:14px; }
-.foot-col a{ display:block; font-size:15px; color:#E0CCD8; padding:4px 0; }
-.foot-col a:hover{ color:#fff; text-decoration:underline; text-decoration-color:var(--bubblegum); text-decoration-thickness:2px; text-underline-offset:4px; }
+.site-footer h4{ font-size:16px; font-weight:800; color:var(--plum); margin-bottom:14px; }
+.foot-col a{ display:block; font-size:15px; color:var(--plum-2); padding:4px 0; }
+.foot-col a:hover{ color:var(--plum); text-decoration:underline; text-decoration-color:var(--bubblegum); text-decoration-thickness:2px; text-underline-offset:4px; }
 
 .stitch-key dl{ display:flex; flex-direction:column; gap:8px; }
 .stitch-key dl > div{ display:flex; align-items:center; gap:12px; }
 .stitch-key dt{
-  width:34px; height:34px; border-radius:8px; border:1.5px dashed rgba(255,255,255,.3);
-  display:grid; place-items:center; color:var(--butter); flex-shrink:0;
+  width:34px; height:34px; border-radius:8px; border:1.5px dashed rgba(59,31,51,.35); background:var(--card);
+  display:grid; place-items:center; color:var(--bubblegum-d); flex-shrink:0;
 }
 .stitch-key dt svg{ width:22px; height:22px; }
-.stitch-key dd{ font-size:14.5px; color:#E0CCD8; }
+.stitch-key dd{ font-size:14.5px; color:var(--plum-2); }
 
 .foot-bottom{
-  border-top:2px dashed rgba(255,255,255,.16); padding-top:22px;
-  display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13.5px; color:#C9B3BD;
+  border-top:2px dashed rgba(59,31,51,.22); padding-top:22px;
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:13.5px; color:var(--plum-2);
 }
 
 @media(max-width:1000px){ .footer-grid{ grid-template-columns:1fr 1fr; } }
