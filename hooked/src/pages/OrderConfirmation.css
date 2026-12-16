@@ -38,6 +38,15 @@
 .confirm-totals .total{ font-weight:800; font-size:18px; color:var(--plum); border-top:2px dashed var(--rule); margin-top:6px; padding-top:12px; }
 .confirm-totals .total span:last-child{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:26px; }
 .confirm-totals .confirm-approx{ font-size:14px; }
+.save-link{
+  margin-bottom:22px; padding:16px; border-radius:14px; border:2.5px solid var(--plum); background:var(--tint-yellow);
+}
+.save-link p{ font-size:15.5px; margin-bottom:10px; }
+.save-link-row{ display:flex; gap:10px; }
+.save-link-row input{
+  flex:1; min-width:0; font:inherit; font-size:14px; padding:9px 12px; border-radius:10px; border:2px solid var(--plum);
+  background:var(--card); color:var(--plum-2);
+}
 .confirm-email{ font-size:15px; color:var(--plum-2); margin-bottom:22px; }
 
 @media(max-width:560px){

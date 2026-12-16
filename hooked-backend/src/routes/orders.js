@@ -34,6 +34,8 @@ function serializeOrder(row, items = null, full = true) {
     paymentClaimedAt: row.payment_claimed_at || null,
     paidAt: row.paid_at || null,
     status: row.status,
+    // whether order emails actually go out (false until RESEND_API_KEY is set), so the page never claims an email was sent when it wasn't
+    emailUpdates: !!process.env.RESEND_API_KEY,
     createdAt: row.created_at,
     items: items ? items.map((i) => ({
       productId: i.product_id,

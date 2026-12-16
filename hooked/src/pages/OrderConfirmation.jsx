@@ -77,6 +77,28 @@ function PaymentInstructions({ order, token, onClaimed }) {
   );
 }
 
+/** Shown while order emails aren't switched on: this page's link is the customer's only way back to their order. */
+function SaveOrderLink({ reportPayment = false }) {
+  const [copied, setCopied] = useState(false);
+  const url = typeof window !== 'undefined' ? window.location.href : '';
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch { /* clipboard blocked: the link is still selectable below */ }
+  }
+  return (
+    <div className="save-link">
+      <p><strong>Save this page.</strong> Its link is how you get back to your order{reportPayment ? ' to report your payment and check when it\'s confirmed' : ' to check on it'}.</p>
+      <div className="save-link-row">
+        <input readOnly value={url} aria-label="Link to this order" onFocus={(e) => e.target.select()} />
+        <button type="button" className="btn btn-sm" onClick={copy}>{copied ? 'Copied' : 'Copy link'}</button>
+      </div>
+    </div>
+  );
+}
+
 function StatusMessage({ order }) {
   if (order.status === 'cancelled') {
     return (
@@ -96,7 +118,7 @@ function StatusMessage({ order }) {
       <p className="confirm-status">
         Thanks! We're checking your {paymentLabel(order.paymentMethod)} payment
         {order.paymentReference ? <> (ref <strong>{order.paymentReference}</strong>)</> : null}.
-        We'll email you as soon as it's confirmed.
+        {order.emailUpdates ? " We'll email you as soon as it's confirmed." : ' Check back on this page to see when it\'s confirmed.'}
       </p>
     );
   }
@@ -150,7 +172,9 @@ export default function OrderConfirmation() {
             <div className="total"><span>Total</span><span>{formatRs(order.total)}</span></div>
           </div>
 
-          {order.customerEmail && <p className="confirm-email">Order details have been sent to <strong>{order.customerEmail}</strong>.</p>}
+          {order.customerEmail && (order.emailUpdates
+            ? <p className="confirm-email">We've emailed your order details to <strong>{order.customerEmail}</strong>.</p>
+            : <SaveOrderLink reportPayment={isManualPayment(order.paymentMethod) && order.paymentStatus !== 'paid' && order.status !== 'cancelled'} />)}
           <Link to="/shop" className="btn">Keep shopping</Link>
         </div>
       </div>
