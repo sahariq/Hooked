@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { api } from '../api/client';
-import { SnipDivider, YarnBallIcon } from '../components/CrochetMotifs';
 import { formatRs, isManualPayment, paymentLabel } from '../lib/payments';
 import './OrderConfirmation.css';
 
@@ -59,7 +58,7 @@ function PaymentInstructions({ order, token, onClaimed }) {
         <CopyValue label="Reference / note" value={order.orderNumber} />
       </div>
       {details.notes && <p className="pay-note">{details.notes}</p>}
-      {due && <p className="pay-note">Please pay by <strong>{due.toLocaleString()}</strong> - unpaid orders are released after that.</p>}
+      {due && <p className="pay-note">Please pay by <strong>{due.toLocaleString()}</strong> Unpaid orders are released after that.</p>}
 
       {canClaim ? (
         <form className="claim-form" onSubmit={handleSubmit}>
@@ -119,7 +118,7 @@ export default function OrderConfirmation() {
     return <section className="section"><div className="wrap"><p style={{ textAlign: 'center', padding: '80px 0', color: 'var(--cherry-dark)' }}>{error}</p></div></section>;
   }
   if (!order) {
-    return <section className="section"><div className="wrap"><p style={{ textAlign: 'center', padding: '80px 0', color: '#7a7161' }}>Loading…</p></div></section>;
+    return <section className="section"><div className="wrap"><p style={{ textAlign: 'center', padding: '80px 0', color: 'var(--plum-2)' }}>Loading…</p></div></section>;
   }
 
   const awaitingTransfer = isManualPayment(order.paymentMethod) && order.status === 'pending'
@@ -129,15 +128,12 @@ export default function OrderConfirmation() {
     <section className="section confirm-page">
       <div className="wrap">
         <div className="confirm-card">
-          <YarnBallIcon size={40} color="var(--cherry)" />
           <h1>{awaitingTransfer ? 'Almost there!' : order.status === 'cancelled' ? 'Order cancelled' : 'Thank you!'}</h1>
-          <p className="confirm-order-number">Order <strong>{order.orderNumber}</strong> · {paymentLabel(order.paymentMethod)}</p>
+          <p className="confirm-order-number">Order <strong>{order.orderNumber}</strong>, paying by {paymentLabel(order.paymentMethod)}</p>
 
           {awaitingTransfer
             ? <PaymentInstructions order={order} token={token} onClaimed={setOrder} />
             : <StatusMessage order={order} />}
-
-          <SnipDivider />
 
           <div className="confirm-items">
             {order.items.map((item, i) => (
@@ -158,7 +154,7 @@ export default function OrderConfirmation() {
           </div>
 
           {order.customerEmail && <p className="confirm-email">Order details have been sent to <strong>{order.customerEmail}</strong>.</p>}
-          <Link to="/shop" className="btn">Continue Shopping →</Link>
+          <Link to="/shop" className="btn">Keep shopping</Link>
         </div>
       </div>
     </section>

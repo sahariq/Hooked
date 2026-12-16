@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import ProductArt from '../components/ProductArt';
-import { StitchRow } from '../components/CrochetMotifs';
+import ProductImage from '../components/ProductImage';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
@@ -69,7 +68,7 @@ export default function Cart() {
   if (loading) {
     return (
       <section className="section cart-page">
-        <div className="wrap"><p style={{ textAlign: 'center', color: '#7a7161', padding: '60px 0' }}>Loading your cart…</p></div>
+        <div className="wrap"><p style={{ textAlign: 'center', color: 'var(--plum-2)', padding: '60px 0' }}>Loading your cart…</p></div>
       </section>
     );
   }
@@ -79,12 +78,9 @@ export default function Cart() {
       <section className="section cart-page">
         <div className="wrap">
           <div className="empty-cart">
-            <div className="empty-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" strokeWidth="1.5"><path d="M3 6h2l1.6 10.6A2 2 0 0 0 8.6 18h9.8a2 2 0 0 0 2-1.7L22 8H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>
-            </div>
-            <h2>Your cart is empty</h2>
-            <p>Nothing here yet - let's find you something handmade.</p>
-            <Link to="/shop" className="btn btn-solid">Browse the Shop →</Link>
+            <h1>Your basket is empty</h1>
+            <p>Nothing on the hook yet. Have a look around the shop.</p>
+            <Link to="/shop" className="btn btn-solid btn-lg">Browse the shop</Link>
           </div>
         </div>
       </section>
@@ -94,38 +90,34 @@ export default function Cart() {
   return (
     <section className="section cart-page">
       <div className="wrap">
-        <div className="section-head" style={{ textAlign: 'left', marginBottom: 30 }}>
-          <span className="mono">♡ your bag ♡</span>
-          <h2>Cart</h2>
-        </div>
-        <StitchRow count={20} />
+        <h1 className="cart-title">Your basket</h1>
 
-        <div className="cart-layout" style={{ marginTop: 30 }}>
-          <div className="cart-items">
+        <div className="cart-layout">
+          <ul className="cart-items">
             {items.map((item) => (
-              <div className="cart-row" key={item.itemId}>
-                <div className="cart-thumb" style={{ background: item.bg }}>
-                  <ProductArt icon={item.icon} size="55%" />
-                </div>
+              <li className="cart-row" key={item.itemId}>
+                <Link to={`/product/${item.slug}`} className={`cart-thumb yarn-twist${item.images?.length ? ' has-photo' : ''}`} style={{ '--tint': item.bg }} tabIndex={-1} aria-hidden="true">
+                  <ProductImage product={item} artSize="70%" />
+                </Link>
                 <div className="cart-row-info">
-                  <h3>{item.name}</h3>
-                  <p className="cart-color">{item.color}</p>
-                  <div className="qty-row">
-                    <button onClick={() => updateQty(item.itemId, item.qty - 1)} aria-label="decrease quantity">–</button>
-                    <span>{item.qty}</span>
-                    <button onClick={() => updateQty(item.itemId, item.qty + 1)} aria-label="increase quantity">+</button>
+                  <h2><Link to={`/product/${item.slug}`}>{item.name}</Link></h2>
+                  {item.color && <p className="cart-color">{item.color}</p>}
+                  <div className="qty" role="group" aria-label={`Quantity of ${item.name}`}>
+                    <button type="button" onClick={() => updateQty(item.itemId, item.qty - 1)} aria-label="One fewer">−</button>
+                    <output>{item.qty}</output>
+                    <button type="button" onClick={() => updateQty(item.itemId, item.qty + 1)} aria-label="One more">+</button>
                   </div>
                 </div>
                 <div className="cart-row-right">
-                  <span className="price">{currency?.symbol || 'Rs'} {convert(item.price * item.qty).toFixed(2)}</span>
-                  <button className="remove-btn" onClick={() => removeItem(item.itemId)}>Remove</button>
+                  <span className="cart-price">{currency?.symbol || 'Rs'} {convert(item.price * item.qty).toFixed(2)}</span>
+                  <button type="button" className="remove-btn" onClick={() => removeItem(item.itemId)}>Remove</button>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
 
           <div className="cart-summary">
-            <h3>Order Summary</h3>
+            <h2>Order summary</h2>
 
             {!checkingOut && (
               <label className="ship-to-label">
@@ -141,17 +133,17 @@ export default function Cart() {
             <div className="summary-row total"><span>Total</span><span>{currency?.symbol || 'Rs'} {convert(totalPkr).toFixed(2)}</span></div>
 
             {!checkingOut ? (
-              <button className="btn btn-solid btn-lg" onClick={() => setCheckingOut(true)}>Checkout →</button>
+              <button className="btn btn-solid btn-lg" onClick={() => setCheckingOut(true)}>Check out</button>
             ) : (
               <form className="checkout-form" onSubmit={handleCheckout}>
-                <input name="name" placeholder="Full name" required />
-                <input name="email" type="email" placeholder="Email" required />
-                <input name="phone" type="tel" placeholder="Phone (for the courier)" required maxLength={30} />
-                <input name="line1" placeholder="Shipping address" required />
+                <label className="field">Full name<input name="name" required autoComplete="name" /></label>
+                <label className="field">Email<input name="email" type="email" required autoComplete="email" /></label>
+                <label className="field">Phone, for the courier<input name="phone" type="tel" required maxLength={30} autoComplete="tel" /></label>
+                <label className="field">Street address<input name="line1" required autoComplete="street-address" /></label>
                 <div className="checkout-row">
-                  <input name="city" placeholder="City" required />
-                  <input name="state" placeholder="State/Province" />
-                  <input name="zip" placeholder="Postal code" />
+                  <label className="field">City<input name="city" required autoComplete="address-level2" /></label>
+                  <label className="field">Province<input name="state" autoComplete="address-level1" /></label>
+                  <label className="field">Postcode<input name="zip" autoComplete="postal-code" /></label>
                 </div>
 
                 <div className="payment-options" role="radiogroup" aria-label="Payment method">
@@ -169,7 +161,7 @@ export default function Cart() {
                   ))}
                 </div>
 
-                <textarea name="notes" rows="2" placeholder="Order notes (optional) - need it by a certain date? Tell us here" />
+                <label className="field">Order notes <em>(optional)</em><textarea name="notes" rows="2" placeholder="Need it by a certain date? Tell us here" /></label>
                 <p className="guest-note">
                   Everything is made by hand, so orders take about 2 weeks to make. Faster delivery is possible for an extra
                   charge - <Link to="/shipping">see shipping & delivery</Link>.
@@ -177,11 +169,11 @@ export default function Cart() {
                 {!isAuthed && <p className="guest-note">Checking out as guest - <Link to="/login">sign in</Link> to save this order to your account.</p>}
                 {error && <p className="checkout-error">{error}</p>}
                 <button type="submit" className="btn btn-solid btn-lg" disabled={submitting || !method}>
-                  {submitting ? 'Placing order…' : `Place Order - ${currency?.symbol || 'Rs'} ${convert(totalPkr).toFixed(2)}`}
+                  {submitting ? 'Placing order…' : `Place order, ${currency?.symbol || 'Rs'} ${convert(totalPkr).toFixed(2)}`}
                 </button>
               </form>
             )}
-            <Link to="/shop" className="continue-link">← Continue Shopping</Link>
+            <Link to="/shop" className="continue-link">Keep shopping</Link>
           </div>
         </div>
       </div>

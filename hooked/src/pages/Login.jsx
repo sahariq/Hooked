@@ -40,7 +40,7 @@ export default function Login() {
             <input name="password" type="password" placeholder="Password" required />
             {error && <p className="auth-error">{error}</p>}
             <button type="submit" className="btn btn-solid btn-lg" disabled={submitting}>
-              {submitting ? 'Signing in…' : 'Sign In →'}
+              {submitting ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
           <p className="auth-switch">New here? <Link to="/signup">Create an account</Link></p>

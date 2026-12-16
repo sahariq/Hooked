@@ -3,8 +3,8 @@ import ProductArt from '../../components/ProductArt';
 import { api } from '../../api/client';
 import { formatRs } from '../../lib/payments';
 
-const ICONS = ['strawberry', 'coaster', 'fox', 'bunny', 'flower', 'target', 'mushroom', 'star'];
-const emptyForm = { slug: '', name: '', category: '', price: '', bg: '#F6D9E4', icon: 'star', badge: '', description: '', colors: '', details: '' };
+const ICONS = ['strawberry', 'cherry', 'flower', 'coaster', 'daisy', 'target', 'fox', 'cat', 'mushroom', 'bunny', 'elephant', 'star'];
+const emptyForm = { slug: '', name: '', category: '', price: '', bg: '#FCE4EE', icon: 'star', badge: '', description: '', colors: '', details: '', images: '' };
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
@@ -32,7 +32,7 @@ export default function AdminProducts() {
     setForm({
       id: p.id, slug: p.slug, name: p.name, category: p.category, price: p.price,
       bg: p.bg, icon: p.icon, badge: p.badge || '', description: p.description,
-      colors: (p.colors || []).join(', '), details: (p.details || []).join('\n'),
+      colors: (p.colors || []).join(', '), details: (p.details || []).join('\n'), images: (p.images || []).join('\n'),
     });
   }
 
@@ -44,6 +44,7 @@ export default function AdminProducts() {
       bg: form.bg, icon: form.icon, badge: form.badge || null, description: form.description,
       colors: form.colors.split(',').map((s) => s.trim()).filter(Boolean),
       details: form.details.split('\n').map((s) => s.trim()).filter(Boolean),
+      images: (form.images || '').split('\n').map((s) => s.trim()).filter(Boolean),
     };
     try {
       if (form.id) {
@@ -90,7 +91,7 @@ export default function AdminProducts() {
           <label>Price (Rs)
             <input type="number" step="0.01" min="0" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} required />
           </label>
-          <label>Icon
+          <label>Illustration (shown until a photo is added)
             <select value={form.icon} onChange={(e) => setForm({ ...form, icon: e.target.value })}>
               {ICONS.map((i) => <option key={i} value={i}>{i}</option>)}
             </select>
@@ -110,6 +111,10 @@ export default function AdminProducts() {
           </label>
           <label className="full">Description
             <textarea rows="2" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+          </label>
+          <label className="full">Photos (one per line, first is the main photo)
+            <textarea rows="3" value={form.images || ''} onChange={(e) => setForm({ ...form, images: e.target.value })} placeholder={'/images/products/strawberry-keychain-1.webp\n/images/products/strawberry-keychain-2.webp'} />
+            <span className="admin-subtle">Put the files in hooked/public/images/products/ (square, about 1200px, WebP or JPG), or paste https:// links.</span>
           </label>
           <label className="full">Details (one per line)
             <textarea rows="3" value={form.details} onChange={(e) => setForm({ ...form, details: e.target.value })} placeholder={'Approx. 3 in tall\n100% cotton yarn'} />

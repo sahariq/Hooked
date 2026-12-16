@@ -9,20 +9,20 @@ export default function CountryPopup() {
 
   return (
     <div className="country-popup-overlay">
-      <div className="country-popup-card">
+      <div className="country-popup-card" role="dialog" aria-modal="true" aria-labelledby="country-popup-title">
         <YarnBallIcon size={38} color="var(--cherry)" />
-        <h2>Where are you shopping from?</h2>
-        <p>We'll show prices and shipping in your local currency.</p>
+        <h2 id="country-popup-title">Where are you shopping from?</h2>
+        <p>We'll show prices in your currency and the right shipping cost.</p>
         <div className="country-grid">
           {countries.map((c) => (
-            <button key={c.code} className="country-option" onClick={() => selectCountry(c.code, c.defaultCurrency)}>
+            <button type="button" key={c.code} className="country-option" onClick={() => selectCountry(c.code, c.defaultCurrency)}>
               <span className="country-name">{c.name}</span>
               <span className="country-currency">{c.defaultCurrency}</span>
             </button>
           ))}
         </div>
-        <button className="country-skip" onClick={() => selectCountry('PK', 'PKR')}>
-          Not listed? Continue in PKR (Rs) →
+        <button type="button" className="country-skip" onClick={() => selectCountry('PK', 'PKR')}>
+          Not listed? Continue in PKR (Rs)
         </button>
       </div>
     </div>

@@ -23,6 +23,7 @@ function serializeProduct(row) {
     description: row.description,
     details: row.details,
     colors: row.colors,
+    images: row.images || [],
     stock: row.stock,
     isActive: row.is_active,
   };
@@ -135,6 +136,13 @@ function parseFields(b, { partial }) {
     if (typeof b.description !== 'string' || b.description.length > 5000) throw new HttpError(400, 'description must be a string up to 5000 chars');
     out.description = b.description;
   }
+  if (has('images')) {
+    // site paths (/images/...) or https links only - no javascript:, data: or quotes that could break out of an attribute
+    const ok = Array.isArray(b.images) && b.images.length <= 8 &&
+      b.images.every((u) => typeof u === 'string' && u.length <= 500 && /^(\/(?!\/)|https:\/\/)[^\s"'<>]+$/.test(u));
+    if (!ok) throw new HttpError(400, 'images must be up to 8 paths like /images/products/name.webp or https:// links');
+    out.images = JSON.stringify(b.images);
+  }
   for (const key of ['details', 'colors']) {
     if (has(key)) {
       if (!Array.isArray(b[key]) || b[key].length > 50 || JSON.stringify(b[key]).length > 5000) {
@@ -171,10 +179,10 @@ router.post('/', requireAdmin, asyncHandler(async (req, res) => {
   const categoryId = await resolveCategory(b.category);
 
   const { rows } = await pool.query(
-    `INSERT INTO products (slug, name, category_id, price_cents, bg, icon, badge, description, details, colors, stock)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING id`,
-    [f.slug, f.name, categoryId ?? null, f.priceCents, f.bg ?? '#F6D9E4', f.icon ?? 'star',
-     f.badge ?? null, f.description ?? '', f.details ?? '[]', f.colors ?? '[]', f.stock ?? 999]
+    `INSERT INTO products (slug, name, category_id, price_cents, bg, icon, badge, description, details, colors, stock, images)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`,
+    [f.slug, f.name, categoryId ?? null, f.priceCents, f.bg ?? '#FCE4EE', f.icon ?? 'star',
+     f.badge ?? null, f.description ?? '', f.details ?? '[]', f.colors ?? '[]', f.stock ?? 999, f.images ?? '[]']
   ); // duplicate slug -> 409 via the central error handler
   res.status(201).json(serializeProduct(await loadProduct(rows[0].id)));
 }));
@@ -200,11 +208,12 @@ router.put('/:id', requireAdmin, asyncHandler(async (req, res) => {
        colors = COALESCE($9, colors),
        stock = COALESCE($10, stock),
        is_active = COALESCE($11, is_active),
+       images = COALESCE($14::jsonb, images),
        updated_at = now()
      WHERE id = $12 RETURNING id`,
     [f.name ?? null, categoryId ?? null, f.priceCents ?? null, f.bg ?? null, f.icon ?? null, f.badge ?? null,
      f.description ?? null, f.details ?? null, f.colors ?? null, f.stock ?? null, f.isActive ?? null,
-     req.params.id, b.badge !== undefined]
+     req.params.id, b.badge !== undefined, f.images ?? null]
   );
   if (!rows[0]) return res.status(404).json({ error: 'Product not found' });
   // re-read so `category` in the response is always correct (it used to be null when category wasn't sent)

@@ -70,6 +70,14 @@ npm run dev   # http://localhost:3000
 - Add, edit, hide or delete reviews in **Admin → Reviews**. There is no public "write a review" form, so nobody else can post one.
 - To load several at once, put them in a JSON file and run `npm run import:reviews -- reviews.json` from `hooked-backend/` (format at the top of `src/db/importReviews.js`). Re-running the same file skips reviews already there.
 
+### Product photos
+- Put photos in `hooked/public/images/products/` (square, about 1200px, WebP or JPG, ideally under 250 KB), then in **Admin → Products → Edit** list them in the Photos box, one per line, e.g. `/images/products/strawberry-keychain-1.webp`. The first is the main photo; the rest show as a gallery on the product page. `https://` links work too.
+- Until a product has a photo it shows its illustration (the "Illustration" dropdown).
+- The maker photo on the home and About pages is set at the top of `hooked/src/components/MakerSection.jsx`, and workspace photos at the top of `hooked/src/pages/About.jsx`.
+
+### Look and feel
+- The design is a crochet pattern book: colours and fonts are tokens at the top of `hooked/src/index.css`; the self-crocheting granny square on the home page is `components/GrannySquare.jsx` with its pattern text in `lib/granny.js`.
+
 ### Shipping & Delivery page (`/shipping`)
 - Making time ("about 2 weeks") is set at the top of `hooked/src/pages/Shipping.jsx`. Shipping prices are read from the `countries` table, so the page always matches checkout.
 - Faster delivery costs extra and is arranged by hand: customers put their date in the order notes or message on Instagram, and you confirm the price.

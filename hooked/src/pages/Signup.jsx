@@ -46,7 +46,7 @@ export default function Signup() {
             <input name="password" type="password" placeholder="Password (min. 8 characters)" minLength={8} required />
             {error && <p className="auth-error">{error}</p>}
             <button type="submit" className="btn btn-solid btn-lg" disabled={submitting}>
-              {submitting ? 'Creating account…' : 'Create Account →'}
+              {submitting ? 'Creating account…' : 'Create account'}
             </button>
           </form>
           <p className="auth-switch">Already have an account? <Link to="/login">Sign in</Link></p>

@@ -17,14 +17,13 @@ export default function KindWords() {
     <section className="section kind-words" aria-labelledby="kind-words-title">
       <div className="wrap">
         <div className="section-head">
-          <span className="mono">♡ kind words ♡</span>
-          <h2 id="kind-words-title">from our customers</h2>
+          <h2 id="kind-words-title">Kind words from customers</h2>
         </div>
         <ReviewList reviews={reviews} />
         {SOCIAL.instagram.url && (
-          <div style={{ textAlign: 'center' }}>
+          <div>
             <a className="insta-link" href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer">
-              More on Instagram @{SOCIAL.instagram.handle} →
+              More on Instagram @{SOCIAL.instagram.handle}
             </a>
           </div>
         )}

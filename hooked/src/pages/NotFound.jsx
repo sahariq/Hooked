@@ -2,11 +2,17 @@ import { Link } from 'react-router-dom';
 
 export default function NotFound() {
   return (
-    <section className="section" style={{ textAlign: 'center', padding: '120px 0' }}>
-      <span className="mono" style={{ color: 'var(--cherry-dark)' }}>♡ 404 ♡</span>
-      <h1 style={{ fontSize: 42, margin: '14px 0' }}>this stitch dropped.</h1>
-      <p style={{ color: '#5b5344', marginBottom: 26 }}>We couldn't find the page you're looking for.</p>
-      <Link to="/" className="btn btn-solid">Back to Home →</Link>
+    <section className="section">
+      <div className="wrap" style={{ maxWidth: 760, paddingTop: 40, paddingBottom: 40 }}>
+        <h1 style={{ fontSize: 'clamp(48px, 7vw, 96px)' }}>This stitch got dropped.</h1>
+        <p style={{ color: 'var(--plum-2)', fontSize: 18, margin: '18px 0 30px', maxWidth: '48ch' }}>
+          There's no page at this address. It may have moved, or the link has a typo.
+        </p>
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+          <Link to="/shop" className="btn btn-solid btn-lg">Go to the shop</Link>
+          <Link to="/" className="btn btn-lg">Home page</Link>
+        </div>
+      </div>
     </section>
   );
 }

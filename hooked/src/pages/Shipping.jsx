@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom';
-import { StitchRow } from '../components/CrochetMotifs';
 import { useCurrency } from '../context/CurrencyContext';
 import { formatRs } from '../lib/payments';
 import { SOCIAL } from '../lib/social';
@@ -23,11 +22,10 @@ export default function Shipping() {
   return (
     <section className="section shipping-page">
       <div className="wrap">
-        <div className="section-head" style={{ textAlign: 'left', marginBottom: 30 }}>
-          <span className="mono">♡ good things take time ♡</span>
-          <h2>Shipping & Delivery</h2>
-        </div>
-        <StitchRow count={20} />
+        <header className="shipping-head">
+          <h1>Shipping & delivery</h1>
+          <p>Everything is crocheted by hand once you order it, so good things take a little time.</p>
+        </header>
 
         <div className="shipping-grid">
           <article className="shipping-card">

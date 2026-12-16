@@ -1,132 +1,150 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, Navigate } from 'react-router-dom';
-import ProductArt from '../components/ProductArt';
 import ProductCard from '../components/ProductCard';
+import ProductImage from '../components/ProductImage';
+import { hasPhoto } from '../lib/products';
 import { Stars, ReviewList } from '../components/Reviews';
 import { api } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
+import useSeo from '../hooks/useSeo';
 import './ProductDetail.css';
 
 export default function ProductDetail() {
   const { id } = useParams();
   const { addItem } = useCart();
-  const { formatPrice, convert, currency } = useCurrency();
+  const { formatPrice } = useCurrency();
   const [product, setProduct] = useState(null);
   const [related, setRelated] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [notFound, setNotFound] = useState(false);
   const [color, setColor] = useState(null);
   const [qty, setQty] = useState(1);
-  const [tab, setTab] = useState('details');
+  const [photo, setPhoto] = useState(0);
 
   useEffect(() => {
-    setProduct(null);
-    setNotFound(false);
+    let cancelled = false;
     api.getProduct(id)
       .then((p) => {
+        if (cancelled) return;
         setProduct(p);
         setColor(p.colors?.[0] || null);
+        setQty(1);
+        setPhoto(0);
       })
-      .catch(() => setNotFound(true));
-    api.getRelated(id).then(setRelated).catch(() => setRelated([]));
-    api.getReviews({ product: id }).then(setReviews).catch(() => setReviews([]));
+      .catch(() => { if (!cancelled) setNotFound(true); });
+    api.getRelated(id).then((r) => { if (!cancelled) setRelated(r); }).catch(() => {});
+    api.getReviews({ product: id }).then((r) => { if (!cancelled) setReviews(r); }).catch(() => {});
+    return () => { cancelled = true; };
   }, [id]);
 
+  useSeo({
+    title: product ? `${product.name} · Hooked` : 'Hooked',
+    description: product?.description?.slice(0, 155) || 'Handmade crochet, made to order in Islamabad.',
+    path: `/product/${product?.slug || id}`,
+  });
+
   if (notFound) return <Navigate to="/shop" replace />;
-  if (!product) {
+  if (!product || (product.slug !== id && product.id !== id)) {
     return (
       <section className="section product-page">
-        <div className="wrap"><p style={{ color: '#7a7161', padding: '60px 0', textAlign: 'center' }}>Loading…</p></div>
+        <div className="wrap"><p className="product-loading">Loading…</p></div>
       </section>
     );
   }
 
+  const photos = hasPhoto(product) ? product.images : [];
+  const soldOut = typeof product.stock === 'number' && product.stock <= 0;
+
   return (
     <section className="section product-page">
       <div className="wrap">
-        <div className="breadcrumb" style={{ marginBottom: 30 }}>
-          <Link to="/">Home</Link> / <Link to={`/shop/${product.category}`} style={{ textTransform: 'capitalize' }}>{product.category}</Link> / <span>{product.name}</span>
-        </div>
+        <nav className="breadcrumb" aria-label="Breadcrumb">
+          <Link to="/shop">Shop</Link> <span aria-hidden="true">/</span>{' '}
+          <Link to={`/shop/${product.category}`} className="crumb-cat">{product.category}</Link>
+        </nav>
 
         <div className="product-layout">
+          {/* ---------- the piece ---------- */}
           <div className="product-visual">
-            <div className="product-thumb-lg" style={{ background: product.bg }}>
-              {product.badge && <span className={`badge ${product.badge === 'New' ? 'new' : ''}`}>{product.badge}</span>}
-              <ProductArt icon={product.icon} size="42%" />
+            <div className={`product-skein yarn-twist${photos.length ? ' has-photo' : ''}`} style={{ '--tint': product.bg }}>
+              {product.badge && <span className={`band-marker${product.badge === 'New' ? ' is-new' : ''}`}>{product.badge}</span>}
+              <ProductImage product={product} index={photo} artSize="70%" eager />
             </div>
+            {photos.length > 1 && (
+              <div className="product-thumbs" role="group" aria-label="Photos">
+                {photos.map((src, i) => (
+                  <button key={src} type="button" className={i === photo ? 'is-current' : ''} aria-label={`Show photo ${i + 1}`} aria-pressed={i === photo} onClick={() => setPhoto(i)}>
+                    <img src={src} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="product-info-panel">
+          {/* ---------- buying it ---------- */}
+          <div className="product-info">
             <h1>{product.name}</h1>
             {product.reviews > 0 && (
               <a className="rating-row" href="#reviews">
                 <Stars value={product.rating} />
-                <span className="reviews-count">{product.reviews} review{product.reviews === 1 ? '' : 's'}</span>
+                <span>{product.rating.toFixed(1)} from {product.reviews} review{product.reviews === 1 ? '' : 's'}</span>
               </a>
             )}
-            <div className="price-lg">{formatPrice(product.price)}</div>
+            <p className="product-price">{formatPrice(product.price)}</p>
             <p className="product-desc">{product.description}</p>
 
             {product.colors?.length > 0 && (
-              <div className="option-block">
-                <span className="mono option-label">Color / Style</span>
-                <div className="swatch-row">
+              <fieldset className="option-block">
+                <legend>Colour{product.colors.length > 1 ? `: ${color}` : ''}</legend>
+                <div className="color-row">
                   {product.colors.map((c) => (
-                    <button
-                      key={c}
-                      className={`swatch ${color === c ? 'active' : ''}`}
-                      onClick={() => setColor(c)}
-                    >
+                    <label key={c} className={`color-chip${color === c ? ' is-on' : ''}`}>
+                      <input type="radio" name="color" value={c} checked={color === c} onChange={() => setColor(c)} />
                       {c}
-                    </button>
+                    </label>
                   ))}
                 </div>
-              </div>
+              </fieldset>
             )}
 
-            <div className="option-block">
-              <span className="mono option-label">Quantity</span>
-              <div className="qty-row">
-                <button onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="decrease quantity">–</button>
-                <span>{qty}</span>
-                <button onClick={() => setQty((q) => q + 1)} aria-label="increase quantity">+</button>
+            <div className="buy-row">
+              <div className="qty" role="group" aria-label="Quantity">
+                <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="One fewer" disabled={qty <= 1}>−</button>
+                <output aria-live="polite">{qty}</output>
+                <button type="button" onClick={() => setQty((q) => Math.min(20, q + 1))} aria-label="One more">+</button>
               </div>
-            </div>
-
-            <div className="add-row">
-              <button className="btn btn-solid btn-lg" onClick={() => addItem(product, color, qty)}>
-                Add to Cart - {currency?.symbol || 'Rs'} {convert(product.price * qty).toFixed(2)}
+              <button type="button" className="btn btn-solid btn-lg buy-btn" disabled={soldOut} onClick={() => addItem(product, color, qty)}>
+                {soldOut ? 'Sold out' : `Add to basket, ${formatPrice(product.price * qty)}`}
               </button>
             </div>
 
-            <div className="assurances">
-              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 4h16v4H4z"/><path d="M4 8l1.5 12h13L20 8"/></svg> Made to order by hand</div>
-              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> <Link to="/shipping">Ready in about 2 weeks</Link></div>
-              <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 6h2l1.6 10.6A2 2 0 0 0 8.6 18h9.8a2 2 0 0 0 2-1.7L22 8H6"/></svg> Packaged with care</div>
+            {/* a ball band: the facts you'd read on a yarn label */}
+            <div className="product-band">
+              <div className="product-band-row">
+                <span>Made</span>
+                <span>By hand, to order. Ready in about 2 weeks. <Link to="/shipping">Need it sooner?</Link></span>
+              </div>
+              {product.details?.some((d) => !/made to order/i.test(d)) && (
+                <div className="product-band-row">
+                  <span>Details</span>
+                  <ul className="product-band-list">
+                    {product.details.filter((d) => !/made to order/i.test(d)).map((d) => <li key={d}>{d}</li>)}
+                  </ul>
+                </div>
+              )}
+              <div className="product-band-row">
+                <span>Custom</span>
+                <span>Want other colours or a different size? <Link to="/custom">Ask for a custom version</Link>.</span>
+              </div>
             </div>
-
-            <div className="tabs">
-              <button className={tab === 'details' ? 'active' : ''} onClick={() => setTab('details')}>Details & Care</button>
-              <button className={tab === 'custom' ? 'active' : ''} onClick={() => setTab('custom')}>Want it custom?</button>
-            </div>
-            {tab === 'details' ? (
-              <ul className="detail-list">
-                {product.details.map((d) => <li key={d}>{d}</li>)}
-              </ul>
-            ) : (
-              <p className="custom-note">
-                Want different colors, a bigger size, or a totally different character? <Link to="/custom" className="accent">Start a custom order →</Link>
-              </p>
-            )}
           </div>
         </div>
 
         {reviews.length > 0 && (
-          <div className="reviews-block" id="reviews">
-            <div className="section-head" style={{ textAlign: 'left', marginBottom: 20 }}>
-              <span className="mono">♡ what people say ♡</span>
-              <h2 style={{ fontSize: 30 }}>reviews</h2>
+          <section className="reviews-block" id="reviews" aria-labelledby="reviews-title">
+            <div className="section-head">
+              <h2 id="reviews-title">What people say</h2>
             </div>
             <div className="reviews-summary">
               <strong>{product.rating.toFixed(1)}</strong>
@@ -134,19 +152,18 @@ export default function ProductDetail() {
               <span>from {product.reviews} review{product.reviews === 1 ? '' : 's'}</span>
             </div>
             <ReviewList reviews={reviews} />
-          </div>
+          </section>
         )}
 
         {related.length > 0 && (
-          <div className="related-block">
-            <div className="section-head" style={{ textAlign: 'left', marginBottom: 30 }}>
-              <span className="mono">♡ you might also like ♡</span>
-              <h2 style={{ fontSize: 30 }}>more from {product.category}</h2>
+          <section className="related-block" aria-labelledby="related-title">
+            <div className="section-head">
+              <h2 id="related-title">More {product.category}</h2>
             </div>
             <div className="prod-grid">
               {related.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
-          </div>
+          </section>
         )}
       </div>
     </section>

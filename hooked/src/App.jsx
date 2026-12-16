@@ -8,7 +8,6 @@ import Footer from './components/Footer';
 import Toast from './components/Toast';
 import ScrollToTop from './components/ScrollToTop';
 import CountryPopup from './components/CountryPopup';
-import { SnipDivider } from './components/CrochetMotifs';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
@@ -32,9 +31,9 @@ import Shipping from './pages/Shipping';
 function StorefrontLayout({ children }) {
   return (
     <>
+      <a href="#main" className="skip-link">Skip to content</a>
       <Navbar />
-      <main>{children}</main>
-      <div className="wrap"><SnipDivider className="footer-snip" /></div>
+      <main id="main" tabIndex={-1}>{children}</main>
       <Footer />
       <Toast />
       <CountryPopup />
