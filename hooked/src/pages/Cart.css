@@ -28,7 +28,7 @@
 .cart-row .qty button:hover{ background:var(--tint-pink); }
 .cart-row .qty output{ min-width:24px; text-align:center; font-weight:800; }
 .cart-row-right{ text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
-.cart-price{ font-family:var(--display); font-size:22px; white-space:nowrap; }
+.cart-price{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:22px; white-space:nowrap; }
 .remove-btn{ background:none; border:none; color:var(--plum-2); font-size:14px; font-weight:600; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
 .remove-btn:hover{ color:var(--bubblegum-d); }
 
@@ -40,7 +40,7 @@
 .cart-summary > h2{ font-family:var(--text); font-weight:800; font-size:21px; margin-bottom:16px; }
 .summary-row{ display:flex; justify-content:space-between; font-size:15.5px; color:var(--plum-2); padding:7px 0; }
 .summary-row.total{ font-weight:800; font-size:18px; color:var(--plum); border-top:2px dashed var(--rule); margin-top:8px; padding-top:16px; }
-.summary-row.total span:last-child{ font-family:var(--display); font-weight:400; font-size:26px; }
+.summary-row.total span:last-child{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:26px; }
 .cart-summary > .btn-lg{ width:100%; margin-top:20px; }
 .continue-link{ display:block; text-align:center; margin-top:16px; font-size:15px; font-weight:700; color:var(--plum-2); text-decoration:underline; text-underline-offset:3px; }
 .continue-link:hover{ color:var(--plum); }

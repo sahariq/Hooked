@@ -17,7 +17,7 @@
 .maker-copy h1, .maker-copy h2{ font-size:clamp(40px, 4.8vw, 66px); margin-bottom:26px; max-width:13ch; }
 .maker-copy p{ font-size:17.5px; line-height:1.7; color:var(--plum-2); max-width:54ch; }
 .maker-copy p + p{ margin-top:14px; }
-.maker-sign{ font-family:var(--display); font-size:32px; color:var(--bubblegum-d) !important; margin-top:20px !important; transform:rotate(-3deg); width:fit-content; }
+.maker-sign{ font-family:var(--display); font-weight:600; font-style:italic; font-variation-settings:"SOFT" 100; font-size:34px; color:var(--bubblegum-d) !important; margin-top:20px !important; transform:rotate(-3deg); width:fit-content; }
 .maker-cta{ display:flex; flex-wrap:wrap; gap:14px; margin-top:30px; }
 
 .maker.is-about{ padding-top:56px; }

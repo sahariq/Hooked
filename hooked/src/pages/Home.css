@@ -39,7 +39,7 @@
   transition:transform .35s cubic-bezier(.3,1.6,.5,1);
 }
 .cat:hover .cat-ball{ transform:rotate(-8deg); }
-.cat-name{ font-family:var(--display); font-size:30px; line-height:1.05; }
+.cat-name{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:30px; line-height:1.05; }
 .cat-blurb{ color:var(--plum-2); font-size:15px; margin-top:6px; max-width:28ch; }
 .cat-count{ margin-top:10px; font-size:13.5px; font-weight:800; color:var(--bubblegum-d); }
 .cat:hover .cat-name{ text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:5px; text-decoration-color:var(--bubblegum); }
@@ -67,7 +67,7 @@
 /* round number set inside a ring of that round's yarn colour */
 .custom-rnd{
   width:58px; height:58px; border-radius:50%; display:grid; place-items:center;
-  font-family:var(--display); font-size:24px; color:var(--plum); background:var(--yarn);
+  font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:24px; color:var(--plum); background:var(--yarn);
   box-shadow:0 0 0 4px var(--plum), 0 0 0 7px var(--yarn);
 }
 

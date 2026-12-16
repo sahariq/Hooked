@@ -23,7 +23,7 @@
 }
 .order-row h3{ font-size:17px; }
 .order-date{ font-size:14px; color:var(--plum-2); margin-top:2px; }
-.order-total{ font-family:var(--display); font-size:20px; }
+.order-total{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:20px; }
 .order-view{ font-size:15px; font-weight:800; text-decoration:underline; text-underline-offset:3px; }
 .order-view:hover{ color:var(--bubblegum-d); }
 

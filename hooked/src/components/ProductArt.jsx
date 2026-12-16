@@ -134,8 +134,8 @@ const ART = {
       <path d="M48 110 q8 6 16 0 M70 110 q8 6 16 0" fill="none" stroke={PLUM} strokeWidth="3" strokeLinecap="round" />
       <path d="M62 122 l4 3 l4 -3" fill="none" stroke={PLUM} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
       <Cheek x={46} y={124} /><Cheek x={86} y={124} />
-      <text x="150" y="70" fontFamily="Figtree, sans-serif" fontWeight="800" fontSize="22" fill={PLUM} opacity=".55">z</text>
-      <text x="166" y="50" fontFamily="Figtree, sans-serif" fontWeight="800" fontSize="16" fill={PLUM} opacity=".4">z</text>
+      <text x="150" y="70" fontFamily="Fraunces, Georgia, serif" fontWeight="800" fontSize="22" fill={PLUM} opacity=".55">z</text>
+      <text x="166" y="50" fontFamily="Fraunces, Georgia, serif" fontWeight="800" fontSize="16" fill={PLUM} opacity=".4">z</text>
     </>
   ),
   mushroom: (t) => (

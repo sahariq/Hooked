@@ -36,7 +36,7 @@
 .confirm-totals{ margin-bottom:26px; }
 .confirm-totals div{ display:flex; justify-content:space-between; font-size:15.5px; color:var(--plum-2); padding:5px 0; }
 .confirm-totals .total{ font-weight:800; font-size:18px; color:var(--plum); border-top:2px dashed var(--rule); margin-top:6px; padding-top:12px; }
-.confirm-totals .total span:last-child{ font-family:var(--display); font-weight:400; font-size:26px; }
+.confirm-totals .total span:last-child{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:26px; }
 .confirm-totals .confirm-approx{ font-size:14px; }
 .confirm-email{ font-size:15px; color:var(--plum-2); margin-bottom:22px; }
 

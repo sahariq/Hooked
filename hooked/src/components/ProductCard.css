@@ -27,7 +27,7 @@
 .band-meta{ display:flex; flex-wrap:wrap; gap:4px 10px; font-size:13.5px; color:var(--plum-2); font-weight:500; }
 .band-stars{ color:var(--plum); font-weight:700; white-space:nowrap; }
 .band-stars span[aria-hidden]{ color:var(--bubblegum); }
-.band-price{ font-family:var(--display); font-size:21px; line-height:1; white-space:nowrap; color:var(--plum); }
+.band-price{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:21px; line-height:1; white-space:nowrap; color:var(--plum); }
 
 /* stitch-marker shaped badge */
 .band-marker{

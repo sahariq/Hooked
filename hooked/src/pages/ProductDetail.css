@@ -26,7 +26,7 @@
 .rating-row{ display:inline-flex; align-items:center; gap:10px; margin-top:14px; font-size:15px; font-weight:600; color:var(--plum-2); }
 .rating-row .stars{ color:var(--bubblegum); letter-spacing:2px; font-size:17px; }
 .rating-row:hover span:last-child{ text-decoration:underline; }
-.product-price{ font-family:var(--display); font-size:38px; line-height:1; margin:22px 0 18px; color:var(--bubblegum-d); }
+.product-price{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:38px; line-height:1; margin:22px 0 18px; color:var(--bubblegum-d); }
 .product-desc{ font-size:17.5px; line-height:1.65; color:var(--plum-2); max-width:52ch; }
 
 .option-block{ border:0; margin-top:28px; }

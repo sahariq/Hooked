@@ -13,7 +13,7 @@
 
 .reviews-summary{ display:flex; align-items:center; gap:12px; margin-bottom:26px; color:var(--plum-2); font-size:16px; font-weight:600; }
 .reviews-summary .stars{ color:var(--bubblegum); letter-spacing:2px; font-size:20px; }
-.reviews-summary strong{ color:var(--plum); font-size:34px; font-family:var(--display); font-weight:400; }
+.reviews-summary strong{ color:var(--plum); font-size:34px; font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; }
 
 .kind-words{ padding-bottom:40px; }
 .kind-words .insta-link{

@@ -10,7 +10,7 @@
 .co-rounds p{ color:var(--plum-2); font-size:16px; margin-top:4px; }
 .co-rnd{
   width:52px; height:52px; border-radius:50%; display:grid; place-items:center; margin:4px;
-  font-family:var(--display); font-size:22px; background:var(--yarn); color:var(--plum);
+  font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:22px; background:var(--yarn); color:var(--plum);
   box-shadow:0 0 0 3px var(--paper), 0 0 0 5.5px var(--plum);
 }
 
@@ -64,7 +64,7 @@
 .co-error{ color:var(--bubblegum-d); font-weight:700; }
 .co-submit{ align-self:flex-start; }
 
-.co-success h3{ font-family:var(--display); font-weight:400; font-size:44px; line-height:1.05; }
+.co-success h3{ font-family:var(--display); font-weight:var(--display-weight); font-variation-settings:"SOFT" 100; font-size:44px; line-height:1.05; }
 .co-success p{ font-size:17px; color:var(--plum-2); margin:14px 0 24px; max-width:46ch; }
 .co-actions{ display:flex; flex-wrap:wrap; gap:12px; }
 
