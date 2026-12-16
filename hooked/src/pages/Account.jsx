@@ -6,6 +6,7 @@ import { api } from '../api/client';
 import { ScissorsIcon } from '../components/CrochetMotifs';
 import { paymentLabel } from '../lib/payments';
 import './Account.css';
+import Lift from '../components/Lift';
 
 export default function Account() {
   const { customer, isAuthed, checking, logout } = useCustomerAuth();
@@ -55,7 +56,7 @@ export default function Account() {
     <section className="section account-page">
       <div className="wrap">
         <div className="section-head" style={{ textAlign: 'left', marginBottom: 20 }}>
-          <h2>Hi, {customer.fullName.split(' ')[0]}</h2>
+          <Lift as="h1" lines={[`Hi, ${customer.fullName.split(' ')[0]}`]} />
         </div>
 
         <div className="account-tabs">

@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { useCurrency } from '../context/CurrencyContext';
 import { SOCIAL } from '../lib/social';
 import useSeo from '../hooks/useSeo';
+import PageHero from '../components/PageHero';
+import CustomCta from '../components/CustomCta';
 import './Shipping.css';
 
 /* ✏️ EDIT ME: delivery wording lives here. The delivery price comes from the countries table
@@ -23,12 +25,14 @@ export default function Shipping() {
     : 'on Instagram';
 
   return (
+    <>
     <section className="section shipping-page">
       <div className="wrap">
-        <header className="shipping-head">
-          <h1>Shipping & delivery</h1>
-          <p>Everything is crocheted by hand once you order it, then delivered to your door anywhere in Pakistan.</p>
-        </header>
+        <PageHero
+          title={['Shipping &', 'delivery']}
+          lede="Everything is crocheted by hand once you order it, then delivered to your door anywhere in Pakistan."
+          icons={['package', 'truck', 'gift']}
+        />
 
         <div className="shipping-grid">
           <article className="shipping-card">
@@ -76,5 +80,7 @@ export default function Shipping() {
         </div>
       </div>
     </section>
+    <CustomCta title={['Need something', 'made just for you?']} text="Custom pieces follow the same timeline: about 2 weeks once you approve the quote." />
+    </>
   );
 }

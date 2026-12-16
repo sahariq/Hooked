@@ -13,7 +13,7 @@ import './StoryThread.css';
 */
 
 // One picture per chapter (Fluent Emoji, MIT - see public/illustrations/LICENSE.txt)
-const PICTURES = { rain: 'rain', coaster: 'coffee', keychain: 'key', bunny: 'teddy', shop: 'shop' };
+const PICTURES = { yarn: 'yarn', coaster: 'coffee', keychain: 'key', bunny: 'teddy', shop: 'shop' };
 
 export default function StoryThread({ chapters }) {
   const wrapRef = useRef(null);

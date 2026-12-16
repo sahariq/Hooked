@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { formatRs, isManualPayment, paymentLabel } from '../lib/payments';
+import Lift from '../components/Lift';
 import './OrderConfirmation.css';
 
 function CopyValue({ label, value }) {
@@ -150,7 +151,7 @@ export default function OrderConfirmation() {
     <section className="section confirm-page">
       <div className="wrap">
         <div className="confirm-card">
-          <h1>{awaitingTransfer ? 'Almost there!' : order.status === 'cancelled' ? 'Order cancelled' : 'Thank you!'}</h1>
+          <Lift as="h1" lines={[awaitingTransfer ? 'Almost there!' : order.status === 'cancelled' ? 'Order cancelled' : 'Thank you!']} />
           <p className="confirm-order-number">Order <strong>{order.orderNumber}</strong>, paying by {paymentLabel(order.paymentMethod)}</p>
 
           {awaitingTransfer

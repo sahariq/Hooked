@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { SOCIAL } from '../lib/social';
+import Lift from '../components/Lift';
 import useSeo from '../hooks/useSeo';
 import './CustomOrders.css';
 
@@ -82,10 +83,10 @@ export default function CustomOrders() {
 
   return (
     <>
-      <section className="section co-head">
+      <section className="section co-head" data-no-reveal>
         <div className="wrap co-head-grid">
           <div>
-            <h1>Something made just for you.</h1>
+            <Lift as="h1" lines={['Something made', 'just for you.']} />
             <p className="co-lede">
               A keychain of your pet, a whole matching set for a wedding party, coasters in your kitchen's colours.
               If you can describe it, it can probably be crocheted.

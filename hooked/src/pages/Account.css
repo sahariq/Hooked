@@ -1,5 +1,5 @@
 .account-page{ padding-top:48px; }
-.account-page .section-head h2{ font-size:clamp(44px, 5.5vw, 72px); }
+.account-page .section-head h1{ font-size:clamp(44px, 5.5vw, 72px); }
 .account-tabs{ display:flex; gap:10px; margin:4px 0 32px; align-items:center; flex-wrap:wrap; }
 .account-tabs button{
   padding:9px 18px; border-radius:999px; border:2px solid var(--plum); background:var(--card);

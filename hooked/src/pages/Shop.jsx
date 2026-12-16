@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
+import PageHero from '../components/PageHero';
+import Ticker from '../components/Ticker';
+import CustomCta from '../components/CustomCta';
 import { api } from '../api/client';
 import useSeo from '../hooks/useSeo';
 import './Shop.css';
@@ -13,6 +16,23 @@ const SORTS = [
 ];
 
 // each category gets a yarn colour, used for its dot in the filter row
+// icons beside the heading, per category
+const HERO_ICONS = {
+  keychains: ['key', 'strawberry', 'ribbon'],
+  coasters: ['coffee', 'sparkles', 'pink-heart'],
+  amigurumi: ['teddy', 'fox', 'yarn'],
+  toys: ['bunny', 'star', 'blue-heart'],
+};
+// facts that scroll past under the heading
+const TICKER = [
+  'Made to order',
+  'Delivered across Pakistan',
+  'Ready in about 2 weeks',
+  'Every stitch by hand',
+  'Custom orders welcome',
+  'Cash on delivery, Easypaisa or bank transfer',
+];
+
 const YARN = ['var(--bubblegum)', 'var(--spearmint)', 'var(--butter)', 'var(--cornflower)'];
 
 export default function Shop() {
@@ -54,12 +74,18 @@ export default function Shop() {
   const count = products.length;
 
   return (
+    <>
     <section className="section shop-page">
       <div className="wrap">
-        <header className="shop-head">
-          <h1>{activeCat ? activeCat.name : 'Everything we make'}</h1>
-          <p>{activeCat ? activeCat.blurb : 'Keychains, coasters, amigurumi and softies, all crocheted by hand to order.'}</p>
-        </header>
+        <PageHero
+          key={category || 'all'}
+          title={activeCat ? [activeCat.name] : ['Everything', 'we make']}
+          lede={activeCat ? activeCat.blurb : 'Keychains, coasters, amigurumi and softies, all crocheted by hand to order.'}
+          icons={HERO_ICONS[category] || ['yarn', 'strawberry', 'teddy']}
+        />
+      </div>
+      <Ticker items={TICKER} />
+      <div className="wrap shop-body">
 
         <div className="shop-bar">
           <nav className="shop-filters" aria-label="Categories">
@@ -105,5 +131,7 @@ export default function Shop() {
         )}
       </div>
     </section>
+    <CustomCta />
+    </>
   );
 }

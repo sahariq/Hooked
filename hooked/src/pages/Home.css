@@ -9,13 +9,8 @@
 .hero-work{ position:relative; isolation:isolate; }
 
 /* ---------- the opening: lines lift in, then the rest follows; the square builds, glows, then floats ---------- */
-.hero-line{ display:block; overflow:hidden; padding-bottom:.1em; margin-bottom:-.1em; }
-.hero-line > span{ display:inline-block; animation:hero-lift 1s cubic-bezier(.2,.8,.2,1) both; animation-delay:.15s; }
-.hero-line + .hero-line > span{ animation-delay:.38s; }
-.hero-line.is-pink{ color:var(--bubblegum-d); }
 .hero-lede{ animation:hero-fade .8s ease .8s both; }
 .hero-ctas{ animation:hero-fade .8s ease 1s both; }
-@keyframes hero-lift{ from{ transform:translateY(108%); } to{ transform:none; } }
 @keyframes hero-fade{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
 
 /* a soft pink-and-blue glow behind the square, breathing slowly */
@@ -24,7 +19,6 @@
   background:radial-gradient(circle at 58% 48%, rgba(244,143,177,.55), rgba(156,198,238,.42) 42%, transparent 70%);
   filter:blur(34px); animation:hero-glow 7s ease-in-out infinite alternate;
 }
-@keyframes hero-glow{ from{ transform:scale(.94) translate(0, 0); opacity:.85; } to{ transform:scale(1.06) translate(-2%, 2%); opacity:1; } }
 
 /* once the last round is done (about 5s), the square starts to float */
 .hero-square{ animation:hero-float 5.5s ease-in-out 5.4s infinite; }

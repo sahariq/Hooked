@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ProductImage from '../components/ProductImage';
+import Lift from '../components/Lift';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
@@ -162,7 +163,7 @@ export default function Cart() {
       <section className="section cart-page">
         <div className="wrap">
           <div className="empty-cart">
-            <h1>Your basket is empty</h1>
+            <Lift as="h1" lines={['Your basket', 'is empty']} />
             <p>Nothing on the hook yet. Have a look around the shop.</p>
             <Link to="/shop" className="btn btn-solid btn-lg">Browse the shop</Link>
           </div>
@@ -174,7 +175,7 @@ export default function Cart() {
   return (
     <section className="section cart-page">
       <div className="wrap">
-        <h1 className="cart-title">Your basket</h1>
+        <Lift as="h1" className="cart-title" lines={['Your basket']} />
 
         <div className="cart-layout">
           <ul className="cart-items">

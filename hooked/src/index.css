@@ -182,7 +182,16 @@ ul{ list-style:none; }
 .rv-on .section-head.rv.is-in h2::after, .rv-on .rv.is-in .section-head h2::after{ clip-path:inset(0 0 0 0); }
 .custom-band .section-head h2::after{ background:repeating-linear-gradient(90deg, var(--bubblegum) 0 14px, transparent 14px 22px); }
 
-main{ padding-bottom:48px; }
+/* ---------- headline lift (components/Lift.jsx): each line rises out of its own slot ---------- */
+.lift-line{ display:block; overflow:hidden; padding-bottom:.1em; margin-bottom:-.1em; }
+.lift-line > span{ display:inline-block; animation:lift-up 1s cubic-bezier(.2,.8,.2,1) both; }
+.lift-line.is-accent{ color:var(--bubblegum-d); }
+.lift-inview:not(.is-in) .lift-line > span{ animation-play-state:paused; }
+@keyframes lift-up{ from{ transform:translateY(108%); } to{ transform:none; } }
+@keyframes lift-fade{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+@keyframes hero-glow{ from{ transform:scale(.94); opacity:.85; } to{ transform:scale(1.06) translate(-2%, 2%); opacity:1; } }
+
+main{ padding-bottom:48px; overflow-x:clip; } /* keeps decorative glows from causing sideways scrolling on phones */
 main:focus{ outline:none; }
 .skip-link{
   position:absolute; left:16px; top:-60px; z-index:100; background:var(--plum); color:#fff; padding:10px 18px;

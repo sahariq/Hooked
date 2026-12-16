@@ -9,7 +9,7 @@
 
 const KNOWN = new Set([
   'strawberry', 'cherry', 'flower', 'coaster', 'daisy', 'target', 'fox', 'cat', 'mushroom', 'bunny', 'elephant', 'star',
-  'yarn', 'rain', 'coffee', 'key', 'teddy', 'shop',
+  'yarn', 'coffee', 'key', 'teddy', 'shop',
 ]);
 
 export default function ProductArt({ icon, size = '60%', className = '', title }) {

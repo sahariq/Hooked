@@ -2,8 +2,16 @@
 /* ---------- values ---------- */
 .ab-values{ padding-top:24px; }
 .ab-values-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:20px 56px; max-width:1000px; }
-.ab-values-grid li{ padding:6px 0 6px 26px; border-left:8px solid var(--yarn); }
-.ab-values-grid h3{ font-size:22px; margin-bottom:6px; }
+.ab-values-grid li{ display:grid; grid-template-columns:72px 1fr; gap:20px; align-items:start; }
+/* a small stitched tile for each value's icon */
+.ab-value-icon{
+  position:relative; width:72px; height:72px; border-radius:20px; display:grid; place-items:center;
+  background:var(--tint-pink); border:2.5px solid var(--plum); box-shadow:0 4px 0 var(--plum); transform:rotate(-4deg);
+}
+.ab-values-grid li:nth-child(even) .ab-value-icon{ background:var(--tint-blue); transform:rotate(4deg); }
+.ab-value-icon::after{ content:''; position:absolute; inset:6px; border-radius:14px; border:2px dashed #fff; }
+.ab-value-icon img{ width:58%; height:58%; position:relative; z-index:1; }
+.ab-values-grid h3{ font-size:22px; margin:4px 0 6px; }
 .ab-values-grid p{ font-size:16.5px; color:var(--plum-2); max-width:44ch; }
 
 /* ---------- photos ---------- */
@@ -30,6 +38,11 @@
 .ab-faq-item a{ color:var(--bubblegum-d); font-weight:700; text-decoration:underline; text-underline-offset:3px; }
 
 /* ---------- contact ---------- */
+/* floods in from a circle as you scroll to it (hooks/useFlood.js) */
+.ab-contact{ clip-path:circle(calc(6% + var(--flood, 1) * 118%) at 50% 100%); }
+.ab-contact .ab-contact-actions{ transition:opacity .6s ease .15s, transform .8s cubic-bezier(.2,.75,.25,1) .15s; }
+.ab-contact:not(.is-flooded) .ab-contact-actions{ opacity:0; transform:translateY(24px); }
+@media (prefers-reduced-motion: reduce){ .ab-contact{ clip-path:none; } .ab-contact .ab-contact-actions{ opacity:1 !important; transform:none !important; } }
 .ab-contact{ background:var(--baby-pink); padding:72px 0; border-top:2.5px solid var(--plum); border-bottom:2.5px solid var(--plum); margin-top:40px; }
 .ab-contact-inner{ display:flex; align-items:center; justify-content:space-between; gap:32px; flex-wrap:wrap; }
 .ab-contact h2{ color:var(--plum); font-size:clamp(36px, 4.4vw, 56px); }

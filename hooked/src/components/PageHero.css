@@ -1,0 +1,41 @@
+.page-hero{ display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr); gap:40px; align-items:center; margin-bottom:40px; }
+.page-hero h1{ font-size:clamp(46px, 6vw, 84px); }
+.page-hero-lede{ margin-top:18px; font-size:18px; color:var(--plum-2); max-width:52ch; animation:lift-fade .8s ease .6s both; }
+.page-hero-actions{ display:flex; flex-wrap:wrap; gap:14px; margin-top:26px; animation:lift-fade .8s ease .8s both; }
+
+/* ---------- the icon cluster ---------- */
+.page-hero-art{ position:relative; height:260px; isolation:isolate; }
+.page-hero-art::before{
+  content:''; position:absolute; inset:-10% -14%; z-index:-1; border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, rgba(244,143,177,.55), rgba(156,198,238,.4) 45%, transparent 70%);
+  filter:blur(30px); animation:hero-glow 7s ease-in-out infinite alternate;
+}
+.ph-tile{
+  position:absolute; display:grid; place-items:center; width:118px; height:118px; border-radius:26px;
+  background:var(--card); border:2.5px solid var(--plum); box-shadow:0 6px 0 var(--plum);
+  /* fly in, snap, then float */
+  animation:ph-in .9s cubic-bezier(.3,1.5,.5,1) both, ph-float 5.5s ease-in-out infinite;
+}
+.ph-tile::after{ content:''; position:absolute; inset:8px; border-radius:19px; border:2.5px dashed #fff; pointer-events:none; }
+.ph-tile img{ width:60%; height:60%; object-fit:contain; position:relative; z-index:1; }
+.ph-tile-1{ left:6%; top:24%; background:var(--tint-pink); --r:-8deg; --fx:-120px; --fy:-60px; animation-delay:.25s, 1.4s; }
+.ph-tile-2{ left:40%; top:2%; background:var(--tint-blue); width:136px; height:136px; --r:5deg; --fx:60px; --fy:-140px; animation-delay:.4s, 1.9s; }
+.ph-tile-3{ left:58%; top:52%; background:var(--tint-pink); --r:-3deg; --fx:140px; --fy:80px; animation-delay:.55s, 2.3s; }
+.ph-tile:hover img{ transform:rotate(-8deg) scale(1.08); transition:transform .3s cubic-bezier(.3,1.7,.5,1); }
+
+@keyframes ph-in{
+  from{ opacity:0; transform:translate(var(--fx), var(--fy)) rotate(calc(var(--r) * -4)) scale(.4); }
+  to{ opacity:1; transform:rotate(var(--r)); }
+}
+@keyframes ph-float{
+  0%, 100%{ translate:0 0; }
+  50%{ translate:0 -12px; }
+}
+
+@media(max-width:860px){
+  .page-hero{ grid-template-columns:1fr; gap:10px; }
+  .page-hero-art{ height:150px; max-width:360px; }
+  .ph-tile{ width:84px; height:84px; border-radius:20px; }
+  .ph-tile-2{ width:96px; height:96px; }
+  .ph-tile::after{ inset:6px; border-radius:14px; }
+}

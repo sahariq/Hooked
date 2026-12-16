@@ -3,6 +3,8 @@ import MakerSection from '../components/MakerSection';
 import StoryThread from '../components/StoryThread';
 import { SOCIAL } from '../lib/social';
 import useSeo from '../hooks/useSeo';
+import useFlood from '../hooks/useFlood';
+import Lift from '../components/Lift';
 import './About.css';
 
 /* ✏️ EDIT ME ───────────────────────────────────────────────
@@ -22,7 +24,7 @@ const SEO = {
 
 // The story is taken straight from the maker bio: nothing here is invented.
 const STORY = [
-  { when: '2021', picture: 'rain', title: 'A rainy week, a hook', text: 'I picked up a hook and never really put it down.' },
+  { when: '2021', picture: 'yarn', title: 'Covid, and a hook', text: 'I picked up a hook during Covid and never really put it down.' },
   { when: 'First', picture: 'coaster', title: 'Coasters', text: 'The first things I made were coasters for my own kitchen.' },
   { when: 'Then', picture: 'keychain', title: 'Keychains', text: 'Then came keychains for friends.' },
   { when: 'Then', picture: 'bunny', title: 'Amigurumi', text: 'Then amigurumi for their kids.' },
@@ -30,10 +32,10 @@ const STORY = [
 ];
 
 const VALUES = [
-  { color: 'var(--bubblegum)', title: 'Small batch, always', text: 'I only make a handful of each piece at a time, so quality never gets rushed.' },
-  { color: 'var(--cornflower)', title: 'Every stitch by hand', text: 'No machines, no factories. Just a hook, good yarn, and a lot of patience.' },
-  { color: 'var(--butter)', title: 'Packaged with care', text: 'Every order is wrapped like a gift, because handmade things deserve that.' },
-  { color: 'var(--spearmint)', title: 'Custom-friendly', text: "Got an idea that's not in the shop? That's my favourite kind of order." },
+  { icon: 'sparkles', title: 'Small batch, always', text: 'I only make a handful of each piece at a time, so quality never gets rushed.' },
+  { icon: 'thread', title: 'Every stitch by hand', text: 'No machines, no factories. Just a hook, good yarn, and a lot of patience.' },
+  { icon: 'gift', title: 'Packaged with care', text: 'Every order is wrapped like a gift, because handmade things deserve that.' },
+  { icon: 'letter', title: 'Custom-friendly', text: "Got an idea that's not in the shop? That's my favourite kind of order." },
 ];
 
 // `plain` is the text-only answer used for search engines' FAQ results.
@@ -57,6 +59,7 @@ const FAQ = [
 ];
 
 export default function About() {
+  const contactRef = useFlood();
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
   useSeo({
     title: SEO.title,
@@ -99,9 +102,12 @@ export default function About() {
           </div>
           <ul className="ab-values-grid">
             {VALUES.map((v) => (
-              <li key={v.title} style={{ '--yarn': v.color }}>
-                <h3>{v.title}</h3>
-                <p>{v.text}</p>
+              <li key={v.title}>
+                <span className="ab-value-icon" aria-hidden="true"><img src={`/illustrations/${v.icon}.svg`} alt="" /></span>
+                <div>
+                  <h3>{v.title}</h3>
+                  <p>{v.text}</p>
+                </div>
               </li>
             ))}
           </ul>
@@ -143,10 +149,10 @@ export default function About() {
       </section>
 
       {/* ---------- say hi ---------- */}
-      <section className="ab-contact" aria-labelledby="ab-contact-title">
+      <section className="ab-contact" ref={contactRef} data-no-reveal aria-labelledby="ab-contact-title">
         <div className="wrap ab-contact-inner">
           <div>
-            <h2 id="ab-contact-title">Questions before you order?</h2>
+            <Lift as="h2" id="ab-contact-title" lines={['Questions before', 'you order?']} trigger="inview" />
             <p>Message any time. I read and answer every message myself.</p>
           </div>
           <div className="ab-contact-actions">

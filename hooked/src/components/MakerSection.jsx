@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import ProductArt from './ProductArt';
+import Lift from './Lift';
 import './MakerSection.css';
 
 /* ✏️ EDIT ME ─────────────────────────────────────────────
@@ -27,9 +28,9 @@ export default function MakerSection({ variant = 'home' }) {
         </div>
 
         <div className="maker-copy">
-          <Heading id="maker-title">Hi, I'm the hands behind Hooked.</Heading>
+          <Lift as={Heading} id="maker-title" lines={["Hi, I'm the hands", 'behind Hooked.']} trigger={isAbout ? 'load' : 'inview'} />
           <p>
-            I picked up a hook during a rainy week in 2021 and never really put it down. What started as coasters for my
+            I picked up a hook during Covid and never really put it down. What started as coasters for my
             own kitchen turned into keychains for friends, then amigurumi for their kids, and now this little shop.
           </p>
           <p>

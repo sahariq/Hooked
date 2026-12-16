@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useCustomerAuth } from '../context/CustomerAuthContext';
 import { YarnBallIcon } from '../components/CrochetMotifs';
 import './Auth.css';
+import Lift from '../components/Lift';
 
 export default function Signup() {
   const { signup, isAuthed, checking } = useCustomerAuth();
@@ -37,7 +38,7 @@ export default function Signup() {
       <div className="wrap">
         <div className="auth-card">
           <YarnBallIcon size={30} color="var(--cherry)" />
-          <h1>Create your account</h1>
+          <Lift as="h1" lines={['Create your', 'account']} />
           <p className="auth-sub">Save your details and track orders - no yarn needed.</p>
           <form onSubmit={handleSubmit}>
             <input name="fullName" placeholder="Full name" required />

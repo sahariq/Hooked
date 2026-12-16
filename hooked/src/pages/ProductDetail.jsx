@@ -8,6 +8,8 @@ import { api } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useCurrency } from '../context/CurrencyContext';
 import useSeo from '../hooks/useSeo';
+import Lift from '../components/Lift';
+import CustomCta from '../components/CustomCta';
 import './ProductDetail.css';
 
 export default function ProductDetail() {
@@ -57,6 +59,7 @@ export default function ProductDetail() {
   const soldOut = typeof product.stock === 'number' && product.stock <= 0;
 
   return (
+    <>
     <section className="section product-page">
       <div className="wrap">
         <nav className="breadcrumb" aria-label="Breadcrumb">
@@ -84,7 +87,7 @@ export default function ProductDetail() {
 
           {/* ---------- buying it ---------- */}
           <div className="product-info">
-            <h1>{product.name}</h1>
+            <Lift as="h1" key={product.id} lines={[product.name]} />
             {product.reviews > 0 && (
               <a className="rating-row" href="#reviews">
                 <Stars value={product.rating} />
@@ -167,5 +170,7 @@ export default function ProductDetail() {
         )}
       </div>
     </section>
+    <CustomCta title={['Want it in', 'your colours?']} text={`Any piece can be made in different colours or sizes. Tell us what you'd like and we'll quote you.`} />
+    </>
   );
 }

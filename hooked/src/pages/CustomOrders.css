@@ -1,7 +1,10 @@
 .co-head{ padding-top:56px; }
 .co-head-grid{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:72px; align-items:start; }
 .co-head h1{ font-size:clamp(48px, 5.6vw, 84px); max-width:11ch; text-wrap:balance; }
-.co-lede{ font-size:19px; color:var(--plum-2); margin:24px 0 32px; max-width:40ch; }
+.co-head-grid > div > .btn{ animation:lift-fade .8s ease .85s both; }
+.co-rounds li{ animation:lift-fade .7s ease both; }
+.co-rounds li:nth-child(1){ animation-delay:.5s; } .co-rounds li:nth-child(2){ animation-delay:.65s; } .co-rounds li:nth-child(3){ animation-delay:.8s; } .co-rounds li:nth-child(4){ animation-delay:.95s; }
+.co-lede{ animation:lift-fade .8s ease .65s both;  font-size:19px; color:var(--plum-2); margin:24px 0 32px; max-width:40ch; }
 
 .co-rounds{ list-style:none; display:flex; flex-direction:column; gap:4px; padding-top:12px; }
 .co-rounds li{ display:grid; grid-template-columns:62px 1fr; gap:18px; align-items:start; padding:14px 0; }
